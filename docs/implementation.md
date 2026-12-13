@@ -329,6 +329,36 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Circle at 90 km/h | above 1.2 g | 1.52 g |
 | No spin in the circle | sideslip below 10° | 0.84° |
 
+### Autotest settings
+
+The phases and the thresholds above come from `settings/autotest.tres` (`AutotestSettings`, declared in `drivers/autotest_settings.gd`), loaded by `AutotestDriver.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Pedals | `traction_slip` | 0.12 | Slip ratio beyond which the driver eases off a pedal (spin or lock). |
+|  | `pedal_release_rate` | 6 full travel per second | How fast the driver eases off a pedal. |
+|  | `pedal_press_rate` | 3 full travel per second | How fast the driver presses a pedal again. |
+|  | `pedal_min` | 0.2 | Lowest pedal position the driver eases off to. |
+| Phases | `settle_time` | 1.5 s | Time at rest before the run starts. |
+|  | `accelerate_time` | 30 s | Duration of the full-throttle phase. |
+|  | `stop_speed` | 0.05 m/s | Speed at which the braking phase counts as stopped. |
+|  | `rest_time` | 3 s | Duration of the rest phase. |
+|  | `rest_settle` | 0.5 s | Time into the rest phase before the drift is measured. |
+|  | `circle_speed` | 90 km/h | Target speed of the circle phase. |
+|  | `circle_steer` | 0.25 | Steering held during the circle phase (-1 to 1, + to the right). |
+|  | `circle_throttle_gain` | 0.15 per km/h | Throttle per km/h below the circle speed. |
+|  | `circle_brake_gain` | 0.05 per km/h | Brake per km/h above the circle speed. |
+|  | `circle_spin_throttle` | 0.5 | Share of the throttle kept while the driven wheels spin in the circle. |
+|  | `circle_measure_start` | 12 s | Time into the circle phase when the measurements start. |
+|  | `circle_time` | 20 s | Duration of the circle phase. |
+| Checks | `max_0_100` | 3.5 s | Slowest 0-100 km/h time accepted. |
+|  | `min_top_speed` | 290 km/h | Lowest speed accepted after the full-throttle phase. |
+|  | `max_top_speed` | 350 km/h | Highest speed accepted after the full-throttle phase. |
+|  | `max_braking_distance` | 150 m | Longest stop from top speed accepted. |
+|  | `max_rest_drift` | 0.02 m/s | Fastest drift accepted at rest. |
+|  | `min_circle_g` | 1.2 g | Lowest lateral acceleration accepted in the circle. |
+|  | `max_circle_sideslip` | 10 degrees | Largest body sideslip accepted in the circle. |
+
 ### Renders
 
 `--write-movie <dir>/frame.png --quit-after <frames>` records frames without a player, which is how views are checked: for example `godot --path game --fixed-fps 60 --write-movie frames/f.png --quit-after 60 -- --camera=cockpit --spawn=1080` shows the cockpit on the bridge ramp.

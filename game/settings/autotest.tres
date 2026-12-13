@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AutotestSettings" format=3]
+
+[ext_resource type="Script" path="res://drivers/autotest_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+traction_slip = 0.12
+pedal_release_rate = 6.0
+pedal_press_rate = 3.0
+pedal_min = 0.2
+settle_time = 1.5
+accelerate_time = 30.0
+stop_speed = 0.05
+rest_time = 3.0
+rest_settle = 0.5
+circle_speed = 90.0
+circle_steer = 0.25
+circle_throttle_gain = 0.15
+circle_brake_gain = 0.05
+circle_spin_throttle = 0.5
+circle_measure_start = 12.0
+circle_time = 20.0
+max_0_100 = 3.5
+min_top_speed = 290.0
+max_top_speed = 350.0
+max_braking_distance = 150.0
+max_rest_drift = 0.02
+min_circle_g = 1.2
+max_circle_sideslip = 10.0
