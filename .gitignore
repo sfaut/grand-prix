@@ -9,7 +9,6 @@ configurateur/configurateur.html
 
 # Godot
 .godot/
-*.import
 export_presets.cfg
 .mono/
 
