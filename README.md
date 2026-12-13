@@ -15,12 +15,22 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 
 ```
 .
-├── assets/                 Shared assets (current car model, v0.1)
 ├── docs/
 │   ├── game-design.md      Game design document
 │   └── exploration-summary.md
+├── game/                   Godot 4 project (GDScript, Compatibility renderer)
+│   ├── assets/cars/        Cars exported by the configurator (.glb)
+│   └── scenes/             Scenes; showroom.tscn checks an imported car
 └── tools/
     └── car-configurator/   3D single-seater configurator (Vue 3 + Vite + TypeScript + Three.js)
+```
+
+## Game
+
+Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the browser export. The car physics will be custom (Godot's physics only handles collisions), at a fixed 240 Hz step. Open `game/project.godot` in Godot, or run it from the command line:
+
+```sh
+godot --path game
 ```
 
 ## Car configurator
@@ -31,7 +41,7 @@ Single source of the car's 3D model: a car is a JSON file, exported as a `.glb` 
 cd tools/car-configurator
 npm install
 npm run dev                                      # web interface
-npm run glb -- cars/six-wheeler.json output.glb  # .glb from the command line
+npm run glb -- cars/prototype-01.json ../../game/assets/cars/prototype-01.glb
 ```
 
 Details in [tools/car-configurator/README.md](tools/car-configurator/README.md).
