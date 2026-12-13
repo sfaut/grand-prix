@@ -7,17 +7,11 @@ extends Node
 ## is smoothed, and the steering range narrows with speed (a gamepad or a key
 ## can't dose small angles at high speed like a wheel can).
 
-## Steering speed towards the requested lock, keyboard only, in full locks per second.
-const KEY_STEER_RATE := 3.0
-## Steering speed back to center, keyboard only, in full locks per second.
-const KEY_RETURN_RATE := 5.0
-## Speed at which the steering range reaches its minimum, in m/s.
-const STEER_RANGE_SPEED := 70.0
-## Steering range kept at [constant STEER_RANGE_SPEED] (0 to 1).
-const STEER_RANGE_MIN := 0.35
 
 ## The car to drive.
 @export var car: Car
+## Settings of the steering (settings/player_driver.tres).
+@export var settings: PlayerDriverSettings = preload("res://settings/player_driver.tres")
 
 ## Smoothed keyboard steering, -1 to 1.
 var _key_steer := 0.0
@@ -38,13 +32,13 @@ func _physics_process(delta: float) -> void:
 
 	var pad := Input.get_joy_axis(0, JOY_AXIS_LEFT_X) if Input.get_connected_joypads().size() > 0 else 0.0
 	var steer: float
-	if absf(pad) > 0.08:
+	if absf(pad) > settings.pad_deadzone:
 		steer = pad
 		_key_steer = pad
 	else:
 		var target := Input.get_axis(&"steer_left", &"steer_right")
-		var rate := KEY_STEER_RATE if absf(target) > absf(_key_steer) else KEY_RETURN_RATE
+		var rate := settings.key_steer_rate if absf(target) > absf(_key_steer) else settings.key_return_rate
 		_key_steer = move_toward(_key_steer, target, rate * delta)
 		steer = _key_steer
-	var range_factor := lerpf(1.0, STEER_RANGE_MIN, clampf(absf(car.speed) / STEER_RANGE_SPEED, 0.0, 1.0))
+	var range_factor := lerpf(1.0, settings.steer_range_min, clampf(absf(car.speed) / settings.steer_range_speed, 0.0, 1.0))
 	c.steer = steer * range_factor

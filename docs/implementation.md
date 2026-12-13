@@ -196,6 +196,18 @@ A `--write-movie` render with a .png path also writes the sound as a .wav, which
 - `AutotestDriver`: see [Checks](#checks).
 - The keyboard gives the throttle and brake at 0 or 100 %. At full throttle in first or second gear the engine pushes about twice what the rear tyres transmit, as on a real single-seater: the car is traction-limited at low speed, and full throttle out of a slow corner spins it. A gamepad trigger doses the throttle.
 
+### Player driver settings
+
+`settings/player_driver.tres` (`PlayerDriverSettings`, declared in `drivers/player_driver_settings.gd`), loaded by `PlayerDriver.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Keyboard steering | `key_steer_rate` | 3 full locks per second | Speed of the keyboard steering towards the key's lock. |
+|  | `key_return_rate` | 5 full locks per second | Speed of the keyboard steering back to center. |
+| Gamepad | `pad_deadzone` | 0.08 | Stick deflection below which the gamepad steering is ignored (0 to 1). |
+| Steering range | `steer_range_speed` | 70 m/s | Speed at which the steering range reaches its minimum. |
+|  | `steer_range_min` | 0.35 | Share of the steering range kept at steer_range_speed: a key or a stick cannot dose small angles at speed like a wheel can. |
+
 ## Camera
 
 Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
