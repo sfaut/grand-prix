@@ -1,257 +1,257 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { zipSync, strToU8 } from 'fflate'
-import { generer, dimensions } from './modele/generateur'
-import { exporterGlb } from './modele/export'
-import { normaliser, parametresDefaut, TYPES_PIECES, type Palette, type Parametres, type TypePiece } from './modele/parametres'
-import { Visionneuse, type Vue } from './vue/visionneuse'
-import { Stockage, telecharger, identifiant, type Enregistrement } from './plateforme'
-import PanneauForme from './composants/PanneauForme.vue'
-import PanneauLivree from './composants/PanneauLivree.vue'
-import PanneauCasse from './composants/PanneauCasse.vue'
-import PanneauFichiers from './composants/PanneauFichiers.vue'
+import { generate, dimensions } from './model/generator'
+import { exportGlb } from './model/export'
+import { normalize, defaultParameters, PART_TYPES, type Palette, type Parameters, type PartType } from './model/parameters'
+import { Viewer, type View } from './viewer'
+import { RecordStore, download, newId, type StoredRecord } from './platform'
+import ShapePanel from './components/ShapePanel.vue'
+import LiveryPanel from './components/LiveryPanel.vue'
+import BreakagePanel from './components/BreakagePanel.vue'
+import FilesPanel from './components/FilesPanel.vue'
 
-const BROUILLON = 'gp-configurateur:brouillon'
-function lireBrouillon(): Parametres {
-  try { const b = localStorage.getItem(BROUILLON); if (b) return normaliser(JSON.parse(b)) } catch { /* rien */ }
-  return parametresDefaut()
+const DRAFT = 'gp-configurator:draft'
+function readDraft(): Parameters {
+  try { const b = localStorage.getItem(DRAFT); if (b) return normalize(JSON.parse(b)) } catch { /* ignore */ }
+  return defaultParameters()
 }
 
-const p = ref<Parametres>(lireBrouillon())
-const onglet = ref<'forme' | 'livree' | 'casse' | 'fichiers'>('forme')
-const hote = ref<HTMLElement>()
-const vis = shallowRef<Visionneuse>()
-const stats = reactive({ pieces: 0, triangles: 0, longueur: 0, largeur: 0, hauteur: 0 })
-const eclatee = ref(false)
-const grille = ref(true)
+const p = ref<Parameters>(readDraft())
+const tab = ref<'shape' | 'livery' | 'breakage' | 'files'>('shape')
+const host = ref<HTMLElement>()
+const viewer = shallowRef<Viewer>()
+const stats = reactive({ parts: 0, triangles: 0, length: 0, width: 0, height: 0 })
+const exploded = ref(false)
+const grid = ref(true)
 const selection = ref<string | null>(null)
-const masquees = ref<string[]>([])
+const hidden = ref<string[]>([])
 const message = ref('')
-const stockage = new Stockage()
-const mode = ref<'partage' | 'local'>('local')
-const modeles = ref<Enregistrement<Parametres>[]>([])
-const palettes = ref<Enregistrement<Palette>[]>([])
-const courant = ref<string | null>(null)
-let racine: ReturnType<typeof generer>['racine'] | null = null
+const store = new RecordStore()
+const mode = ref<'shared' | 'local'>('local')
+const cars = ref<StoredRecord<Parameters>[]>([])
+const palettes = ref<StoredRecord<Palette>[]>([])
+const current = ref<string | null>(null)
+let root: ReturnType<typeof generate>['root'] | null = null
 
-// --- Historique (annuler / rétablir) ---------------------------------------------
-const passe: string[] = [], futur: string[] = []
-let dernier = JSON.stringify(p.value), minuterie = 0, restauration = false
+// --- History (undo / redo) --------------------------------------------------------
+const past: string[] = [], future: string[] = []
+let last = JSON.stringify(p.value), timer = 0, restoring = false
 watch(p, () => {
-  planifier()
-  try { localStorage.setItem(BROUILLON, JSON.stringify(p.value)) } catch { /* rien */ }
-  if (restauration) { restauration = false; dernier = JSON.stringify(p.value); return }
-  clearTimeout(minuterie)
-  minuterie = window.setTimeout(() => {
+  schedule()
+  try { localStorage.setItem(DRAFT, JSON.stringify(p.value)) } catch { /* ignore */ }
+  if (restoring) { restoring = false; last = JSON.stringify(p.value); return }
+  clearTimeout(timer)
+  timer = window.setTimeout(() => {
     const j = JSON.stringify(p.value)
-    if (j !== dernier) { passe.push(dernier); futur.length = 0; dernier = j; if (passe.length > 100) passe.shift() }
+    if (j !== last) { past.push(last); future.length = 0; last = j; if (past.length > 100) past.shift() }
   }, 350)
 }, { deep: true })
-const nbPasse = ref(0), nbFutur = ref(0)
-const compter = () => { nbPasse.value = passe.length; nbFutur.value = futur.length }
-setInterval(compter, 400)
-function restaurer(j: string) { restauration = true; p.value = JSON.parse(j) }
-function annuler() { if (passe.length) { futur.push(dernier); restaurer(passe.pop()!) } compter() }
-function retablir() { if (futur.length) { passe.push(dernier); restaurer(futur.pop()!) } compter() }
+const pastCount = ref(0), futureCount = ref(0)
+const count = () => { pastCount.value = past.length; futureCount.value = future.length }
+setInterval(count, 400)
+function restore(j: string) { restoring = true; p.value = JSON.parse(j) }
+function undo() { if (past.length) { future.push(last); restore(past.pop()!) } count() }
+function redo() { if (future.length) { past.push(last); restore(future.pop()!) } count() }
 
-// --- Réinitialisation (annulable avec ↶) ------------------------------------------
-type Portee = 'tout' | 'forme' | 'livree' | 'casse'
-const PORTEES: [Portee, string, string][] = [
-  ['tout', 'Tout le modèle', 'Formes, livrée et casse reviennent au modèle par défaut.'],
-  ['forme', 'Forme seulement', 'Nez, ailerons, pontons, essieux… La livrée et la casse ne bougent pas.'],
-  ['livree', 'Livrée seulement', 'Palette et zones de couleur par défaut.'],
-  ['casse', 'Casse seulement', 'Réglages de casse par défaut pour chaque type de pièce.'],
+// --- Reset (undoable with ↶) ------------------------------------------------------
+type Scope = 'all' | 'shape' | 'livery' | 'breakage'
+const SCOPES: [Scope, string, string][] = [
+  ['all', 'Whole car', 'Shape, livery and breakage go back to the default car.'],
+  ['shape', 'Shape only', 'Nose, wings, sidepods, axles… Livery and breakage stay as they are.'],
+  ['livery', 'Livery only', 'Default palette and color zones.'],
+  ['breakage', 'Breakage only', 'Default breakage settings for every part type.'],
 ]
-const dialogue = ref(false)
-function reinitialiser(portee: Portee) {
-  const d = parametresDefaut(), cur = p.value
-  if (portee === 'tout') p.value = { ...d, name: cur.name }
-  else if (portee === 'livree') p.value = { ...cur, palette: d.palette, livery: d.livery }
-  else if (portee === 'casse') p.value = { ...cur, breakage: d.breakage }
+const dialog = ref(false)
+function reset(scope: Scope) {
+  const d = defaultParameters(), cur = p.value
+  if (scope === 'all') p.value = { ...d, name: cur.name }
+  else if (scope === 'livery') p.value = { ...cur, palette: d.palette, livery: d.livery }
+  else if (scope === 'breakage') p.value = { ...cur, breakage: d.breakage }
   else p.value = { ...d, name: cur.name, palette: cur.palette, livery: cur.livery, breakage: cur.breakage }
-  dialogue.value = false
-  signaler(`${PORTEES.find((x) => x[0] === portee)![1]} : remis par défaut. ↶ pour annuler.`)
+  dialog.value = false
+  notify(`${SCOPES.find((x) => x[0] === scope)![1]}: reset to default. ↶ to undo.`)
 }
 
-// --- Génération -------------------------------------------------------------
-let prevu = false
-function planifier() { if (!prevu) { prevu = true; requestAnimationFrame(reconstruire) } }
-function reconstruire() {
-  prevu = false
-  const r = generer(p.value)
-  racine = r.racine
-  vis.value?.setVoiture(r.racine)
-  r.racine.updateMatrixWorld(true)
-  const d = dimensions(r.racine)
-  Object.assign(stats, { pieces: r.pieces, triangles: r.triangles, ...d })
+// --- Generation -------------------------------------------------------------------
+let scheduled = false
+function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(rebuild) } }
+function rebuild() {
+  scheduled = false
+  const r = generate(p.value)
+  root = r.root
+  viewer.value?.setCar(r.root)
+  r.root.updateMatrixWorld(true)
+  const d = dimensions(r.root)
+  Object.assign(stats, { parts: r.parts, triangles: r.triangles, ...d })
 }
 
-const typeSel = computed(() => {
-  const o = selection.value ? racine?.getObjectByName(selection.value) : null
-  return o ? { nom: o.name, type: o.userData.part as TypePiece, attache: String(o.userData.attach_to || '') } : null
+const selectedPart = computed(() => {
+  const o = selection.value ? root?.getObjectByName(selection.value) : null
+  return o ? { name: o.name, type: o.userData.part as PartType, attachedTo: String(o.userData.attach_to || '') } : null
 })
 
-function signaler(m: string) { message.value = m; setTimeout(() => { if (message.value === m) message.value = '' }, 4000) }
+function notify(m: string) { message.value = m; setTimeout(() => { if (message.value === m) message.value = '' }, 4000) }
 
-// --- Fichiers ---------------------------------------------------------------
-const nomFichier = computed(() => (p.value.name || 'monoplace').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').toLowerCase())
-async function exporterZip() {
-  if (!racine) return
-  const glb = new Uint8Array(await exporterGlb(racine))
-  const zip = zipSync({ [`${nomFichier.value}.glb`]: glb, [`${nomFichier.value}.json`]: strToU8(JSON.stringify(p.value, null, 2)) })
-  signaler(await telecharger(`${nomFichier.value}.zip`, new Blob([zip as BlobPart])))
+// --- Files ------------------------------------------------------------------------
+const fileName = computed(() => (p.value.name || 'single-seater').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').toLowerCase())
+async function exportZip() {
+  if (!root) return
+  const glb = new Uint8Array(await exportGlb(root))
+  const zip = zipSync({ [`${fileName.value}.glb`]: glb, [`${fileName.value}.json`]: strToU8(JSON.stringify(p.value, null, 2)) })
+  notify(await download(`${fileName.value}.zip`, new Blob([zip as BlobPart])))
 }
-async function telechargerJson() { signaler(await telecharger(`${nomFichier.value}.json`, JSON.stringify(p.value, null, 2))) }
-async function copier() {
-  try { await navigator.clipboard.writeText(JSON.stringify(p.value, null, 2)); signaler('JSON copié.') } catch { signaler('Copie refusée par le navigateur.') }
+async function downloadJson() { notify(await download(`${fileName.value}.json`, JSON.stringify(p.value, null, 2))) }
+async function copyJson() {
+  try { await navigator.clipboard.writeText(JSON.stringify(p.value, null, 2)); notify('JSON copied.') } catch { notify('Copy refused by the browser.') }
 }
-function appliquerJson(t: string) {
-  try { p.value = normaliser(JSON.parse(t)); signaler('Paramètres appliqués.') } catch { signaler('JSON invalide : rien n\'a changé.') }
+function applyJson(t: string) {
+  try { p.value = normalize(JSON.parse(t)); notify('Parameters applied.') } catch { notify('Invalid JSON: nothing changed.') }
 }
-async function rafraichir() {
+async function refresh() {
   try {
-    modeles.value = await stockage.lister<Parametres>('cars')
-    palettes.value = await stockage.lister<Palette>('palettes')
-  } catch { signaler('Impossible de lire les modèles enregistrés.') }
+    cars.value = await store.list<Parameters>('cars')
+    palettes.value = await store.list<Palette>('palettes')
+  } catch { notify('Could not read the saved cars.') }
 }
-async function enregistrer(copie = false) {
-  const id = copie || !courant.value ? identifiant() : courant.value
-  const name = copie ? `${p.value.name} (copie)` : p.value.name
-  if (copie) p.value.name = name
+async function save(asCopy = false) {
+  const id = asCopy || !current.value ? newId() : current.value
+  const name = asCopy ? `${p.value.name} (copy)` : p.value.name
+  if (asCopy) p.value.name = name
   try {
-    await stockage.enregistrer('cars', { id, name, updatedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(p.value)) })
-    courant.value = id
-    signaler(`« ${name} » enregistré.`)
-    await rafraichir()
-  } catch (e: any) { signaler(`Enregistrement impossible (${e?.code ?? 'erreur'}).`) }
+    await store.save('cars', { id, name, updatedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(p.value)) })
+    current.value = id
+    notify(`"${name}" saved.`)
+    await refresh()
+  } catch (e: any) { notify(`Could not save (${e?.code ?? 'error'}).`) }
 }
-function charger(m: Enregistrement<Parametres>) { p.value = normaliser(m.data); courant.value = m.id; signaler(`« ${m.name} » chargé.`) }
-async function supprimer(col: string, id: string) {
-  await stockage.supprimer(col, id).catch(() => signaler('Suppression impossible.'))
-  if (col === 'cars' && id === courant.value) courant.value = null
-  await rafraichir()
+function load(m: StoredRecord<Parameters>) { p.value = normalize(m.data); current.value = m.id; notify(`"${m.name}" loaded.`) }
+async function remove(col: string, id: string) {
+  await store.remove(col, id).catch(() => notify('Could not delete.'))
+  if (col === 'cars' && id === current.value) current.value = null
+  await refresh()
 }
-async function enregistrerPalette(pal: Palette) {
-  await stockage.enregistrer('palettes', { id: identifiant(), name: pal.name, updatedAt: new Date().toISOString(), data: pal })
-    .catch(() => signaler('Enregistrement impossible.'))
-  await rafraichir()
+async function savePalette(pal: Palette) {
+  await store.save('palettes', { id: newId(), name: pal.name, updatedAt: new Date().toISOString(), data: pal })
+    .catch(() => notify('Could not save.'))
+  await refresh()
 }
-function nouveau() { p.value = parametresDefaut(); courant.value = null }
+function newCar() { p.value = defaultParameters(); current.value = null }
 
-// --- Vue 3D -------------------------------------------------------------------
-function vue(v: Vue) { vis.value?.vue(v) }
-watch(eclatee, (v) => vis.value?.setEclatement(v ? 1 : 0))
-watch(grille, (v) => vis.value?.setGrille(v))
-function retirer() {
-  if (!selection.value || !vis.value) return
-  vis.value.masquer(selection.value, true)
-  masquees.value = vis.value.piecesMasquees
-  vis.value.selectionner(null)
+// --- 3D view ----------------------------------------------------------------------
+function view(v: View) { viewer.value?.view(v) }
+watch(exploded, (v) => viewer.value?.setExplosion(v ? 1 : 0))
+watch(grid, (v) => viewer.value?.setGrid(v))
+function removePart() {
+  if (!selection.value || !viewer.value) return
+  viewer.value.hide(selection.value, true)
+  hidden.value = viewer.value.hiddenParts
+  viewer.value.select(null)
 }
-function toutRemettre() { vis.value?.toutAfficher(); masquees.value = [] }
+function restoreAll() { viewer.value?.showAll(); hidden.value = [] }
 
 onMounted(async () => {
-  const v = new Visionneuse(hote.value!)
-  const sombre = matchMedia('(prefers-color-scheme: dark)')
-  const fond = () => v.setFond(getComputedStyle(document.documentElement).getPropertyValue('--sky').trim() || '#c9d3dd')
-  fond(); sombre.addEventListener('change', fond)
-  new MutationObserver(fond).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  v.onSelection = (n) => { selection.value = n }
-  vis.value = v
-  reconstruire()
+  const v = new Viewer(host.value!)
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const background = () => v.setBackground(getComputedStyle(document.documentElement).getPropertyValue('--sky').trim() || '#c9d3dd')
+  background(); dark.addEventListener('change', background)
+  new MutationObserver(background).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  v.onSelect = (n) => { selection.value = n }
+  viewer.value = v
+  rebuild()
   addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(e.target instanceof HTMLTextAreaElement)) {
-      e.preventDefault(); e.shiftKey ? retablir() : annuler()
+      e.preventDefault(); e.shiftKey ? redo() : undo()
     }
   })
-  // Accès pour les outils automatiques (rendus et exports sans clics).
+  // Hook for automated tools (renders and exports without clicks).
   ;(window as any).gp = {
-    setParams: (o: unknown) => { p.value = normaliser(o); reconstruire() },
+    setParams: (o: unknown) => { p.value = normalize(o); rebuild() },
     getParams: () => JSON.parse(JSON.stringify(p.value)),
-    vue: (x: Vue) => { v.vue(x) },
-    eclater: (x: boolean) => { eclatee.value = x },
+    view: (x: View) => { v.view(x) },
+    explode: (x: boolean) => { exploded.value = x },
     exportGlbBase64: async () => {
-      const b = new Uint8Array(await exporterGlb(racine!))
+      const b = new Uint8Array(await exportGlb(root!))
       let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))
       return btoa(s)
     },
   }
-  mode.value = await stockage.init()
-  await rafraichir()
+  mode.value = await store.init()
+  await refresh()
 })
 </script>
 
 <template>
   <div class="app">
     <header>
-      <div class="titre">
-        <h1>Configurateur de monoplace</h1>
-        <input class="nom-modele" v-model="p.name" aria-label="Nom du modèle" />
+      <div class="title">
+        <h1>Single-seater configurator</h1>
+        <input class="car-name" v-model="p.name" aria-label="Car name" />
       </div>
       <div class="stats">
-        <span><b>{{ stats.longueur.toFixed(2) }}</b> × <b>{{ stats.largeur.toFixed(2) }}</b> × <b>{{ stats.hauteur.toFixed(2) }}</b> m</span>
-        <span><b>{{ stats.pieces }}</b> pièces</span>
+        <span><b>{{ stats.length.toFixed(2) }}</b> × <b>{{ stats.width.toFixed(2) }}</b> × <b>{{ stats.height.toFixed(2) }}</b> m</span>
+        <span><b>{{ stats.parts }}</b> parts</span>
         <span><b>{{ stats.triangles }}</b> triangles</span>
       </div>
-      <div class="ligne">
-        <button class="bouton icone" @click="annuler" :disabled="!nbPasse" title="Annuler la dernière modification (Ctrl+Z)" aria-label="Annuler la dernière modification">↶</button>
-        <button class="bouton icone" @click="retablir" :disabled="!nbFutur" title="Refaire la modification annulée (Ctrl+Maj+Z)" aria-label="Refaire la modification annulée">↷</button>
-        <button class="bouton" @click="dialogue = true" title="Revenir au modèle par défaut">Réinitialiser…</button>
-        <button class="bouton plein" @click="exporterZip">Exporter .glb</button>
+      <div class="row">
+        <button class="button icon" @click="undo" :disabled="!pastCount" title="Undo the last change (Ctrl+Z)" aria-label="Undo the last change">↶</button>
+        <button class="button icon" @click="redo" :disabled="!futureCount" title="Redo the undone change (Ctrl+Shift+Z)" aria-label="Redo the undone change">↷</button>
+        <button class="button" @click="dialog = true" title="Go back to the default car">Reset…</button>
+        <button class="button primary" @click="exportZip">Export .glb</button>
       </div>
     </header>
 
     <main>
       <section class="scene">
-        <div ref="hote" class="hote" />
-        <div class="barre">
-          <div class="groupe">
-            <button v-for="[k, l] in ([['trois-quarts', '3/4 avant'], ['arriere', '3/4 arrière'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['face', 'Face']] as [Vue, string][])"
-              :key="k" class="puce" @click="vue(k)">{{ l }}</button>
+        <div ref="host" class="host" />
+        <div class="toolbar">
+          <div class="group">
+            <button v-for="[k, l] in ([['three-quarter', '3/4 front'], ['rear', '3/4 rear'], ['side', 'Side'], ['top', 'Top'], ['front', 'Front']] as [View, string][])"
+              :key="k" class="chip" @click="view(k)">{{ l }}</button>
           </div>
-          <div class="groupe">
-            <label class="interrupteur"><input type="checkbox" v-model="eclatee" /><span />Vue éclatée</label>
-            <label class="interrupteur"><input type="checkbox" v-model="grille" /><span />Grille 0,5 m</label>
-          </div>
-        </div>
-        <div v-if="typeSel" class="fiche">
-          <div class="fiche-titre"><b>{{ typeSel.nom }}</b><button class="lien" aria-label="Fermer" @click="vis?.selectionner(null)">×</button></div>
-          <div class="fiche-type">{{ TYPES_PIECES[typeSel.type] }}<template v-if="typeSel.attache"> · fixée à {{ typeSel.attache }}</template></div>
-          <div class="fiche-casse">
-            <span>{{ p.breakage[typeSel.type].breakable ? 'Cassable' : 'Incassable' }}</span>
-            <span>{{ p.breakage[typeSel.type].detachable ? 'Détachable' : 'Fixe' }}</span>
-            <span>{{ p.breakage[typeSel.type].health }} PV</span>
-            <span>{{ p.breakage[typeSel.type].mass_kg }} kg</span>
-          </div>
-          <div class="ligne">
-            <button class="bouton" @click="retirer">Retirer la pièce</button>
-            <button class="bouton" @click="onglet = 'casse'">Régler la casse</button>
+          <div class="group">
+            <label class="switch"><input type="checkbox" v-model="exploded" /><span />Exploded view</label>
+            <label class="switch"><input type="checkbox" v-model="grid" /><span />0.5 m grid</label>
           </div>
         </div>
-        <button v-if="masquees.length" class="bouton remettre" @click="toutRemettre">Remettre les {{ masquees.length }} pièces retirées</button>
+        <div v-if="selectedPart" class="card">
+          <div class="card-title"><b>{{ selectedPart.name }}</b><button class="link" aria-label="Close" @click="viewer?.select(null)">×</button></div>
+          <div class="card-type">{{ PART_TYPES[selectedPart.type] }}<template v-if="selectedPart.attachedTo"> · attached to {{ selectedPart.attachedTo }}</template></div>
+          <div class="card-breakage">
+            <span>{{ p.breakage[selectedPart.type].breakable ? 'Breakable' : 'Unbreakable' }}</span>
+            <span>{{ p.breakage[selectedPart.type].detachable ? 'Detachable' : 'Fixed' }}</span>
+            <span>{{ p.breakage[selectedPart.type].health }} HP</span>
+            <span>{{ p.breakage[selectedPart.type].mass_kg }} kg</span>
+          </div>
+          <div class="row">
+            <button class="button" @click="removePart">Remove part</button>
+            <button class="button" @click="tab = 'breakage'">Breakage settings</button>
+          </div>
+        </div>
+        <button v-if="hidden.length" class="button restore" @click="restoreAll">Restore the {{ hidden.length }} removed parts</button>
         <div v-if="message" class="message" role="status">{{ message }}</div>
-        <div v-if="dialogue" class="voile" @click.self="dialogue = false" @keydown.esc="dialogue = false">
-          <div class="dialogue" role="dialog" aria-modal="true" aria-labelledby="titre-reinit">
-            <h2 id="titre-reinit">Revenir au modèle par défaut ?</h2>
-            <p>Le nom du modèle est conservé. Vous pourrez annuler avec ↶.</p>
-            <button v-for="[k, l, d] in PORTEES" :key="k" class="choix" @click="reinitialiser(k)"><b>{{ l }}</b><span>{{ d }}</span></button>
-            <button class="bouton" @click="dialogue = false">Garder mes réglages</button>
+        <div v-if="dialog" class="overlay" @click.self="dialog = false" @keydown.esc="dialog = false">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+            <h2 id="reset-title">Go back to the default car?</h2>
+            <p>The car name is kept. You can undo with ↶.</p>
+            <button v-for="[k, l, d] in SCOPES" :key="k" class="choice" @click="reset(k)"><b>{{ l }}</b><span>{{ d }}</span></button>
+            <button class="button" @click="dialog = false">Keep my settings</button>
           </div>
         </div>
       </section>
 
       <aside>
-        <nav class="onglets" role="tablist">
-          <button v-for="[k, l] in ([['forme', 'Forme'], ['livree', 'Livrée'], ['casse', 'Casse'], ['fichiers', 'Fichiers']] as const)" :key="k"
-            role="tab" :aria-selected="onglet === k" @click="onglet = k">{{ l }}</button>
+        <nav class="tabs" role="tablist">
+          <button v-for="[k, l] in ([['shape', 'Shape'], ['livery', 'Livery'], ['breakage', 'Breakage'], ['files', 'Files']] as const)" :key="k"
+            role="tab" :aria-selected="tab === k" @click="tab = k">{{ l }}</button>
         </nav>
-        <div class="contenu">
-          <PanneauForme v-if="onglet === 'forme'" v-model="p" />
-          <PanneauLivree v-else-if="onglet === 'livree'" v-model="p" :palettes="palettes" @enregistrer="enregistrerPalette" @supprimer="(id) => supprimer('palettes', id)" />
-          <PanneauCasse v-else-if="onglet === 'casse'" v-model="p" :type="typeSel?.type ?? null" />
-          <PanneauFichiers v-else :modeles="modeles" :mode="mode" :json="JSON.stringify(p, null, 2)" :courant="courant"
-            @charger="charger" @supprimer="(id) => supprimer('cars', id)" @enregistrer="enregistrer()" @dupliquer="enregistrer(true)"
-            @nouveau="nouveau" @glb="exporterZip" @telecharger-json="telechargerJson" @appliquer="appliquerJson" @copier="copier" />
+        <div class="content">
+          <ShapePanel v-if="tab === 'shape'" v-model="p" />
+          <LiveryPanel v-else-if="tab === 'livery'" v-model="p" :palettes="palettes" @save="savePalette" @remove="(id) => remove('palettes', id)" />
+          <BreakagePanel v-else-if="tab === 'breakage'" v-model="p" :type="selectedPart?.type ?? null" />
+          <FilesPanel v-else :cars="cars" :mode="mode" :json="JSON.stringify(p, null, 2)" :current="current"
+            @load="load" @remove="(id) => remove('cars', id)" @save="save()" @duplicate="save(true)"
+            @new="newCar" @glb="exportZip" @download-json="downloadJson" @apply="applyJson" @copy="copyJson" />
         </div>
       </aside>
     </main>

@@ -1,13 +1,13 @@
 {
-  "name": "grand-prix-configurateur",
+  "name": "grand-prix-car-configurator",
   "private": true,
   "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "glb": "tsx outils/generer-glb.ts",
-    "rendus": "node outils/rendus.mjs"
+    "glb": "tsx scripts/generate-glb.ts",
+    "render": "node scripts/render.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",

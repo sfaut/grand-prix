@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// Build en un seul fichier HTML (dist/index.html), ouvrable sans serveur.
+// Single-file HTML build (dist/index.html), openable without a server.
 export default defineConfig({
   base: './',
   plugins: [vue(), viteSingleFile()],
