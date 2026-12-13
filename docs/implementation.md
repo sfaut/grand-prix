@@ -4,6 +4,19 @@ How the game is built, system by system: what each part computes, the convention
 
 Deferred features are listed in [backlog.md](backlog.md).
 
+## Where the tuning values live
+
+Values meant to be tuned are kept in data files, one per subject; this document explains each of them. The scripts that declare them only document their meaning and give neutral defaults (0): Godot's editor leaves out of a .tres every value equal to its script default when it saves the file, so the file must differ from the defaults to keep every value. The editor also drops comments from a .tres, which is why the explanations live here.
+
+| File | Content | Documented in |
+| --- | --- | --- |
+| `vehicle/setups/<car>.tres` (`CarSetup`) | One per car, for the teams: mass, suspension, tyres, engine, gearbox, brakes, aero | [Tuning values](#tuning-values) |
+| `vehicle/physics_settings.tres` (`PhysicsSettings`) | Shared by every car: suspension limits, gearbox automation, numerics | [General physics settings](#general-physics-settings) |
+
+`car.tscn` points the car at its setup file (`Car.setup`); a car without one stops at startup.
+
+Still in the code, as constants or exported variables of their script, each documented in its section: the camera, the player, autotest and computer drivers, the circuit, the lap timer, the overlay and minimap, the engine sound and the tyre effects. They move to data files as they come up for tuning.
+
 ## Conventions
 
 - **Units**: SI throughout: meters, kilograms, seconds, newtons, radians inside the code (degrees only in exported settings whose name says so), rpm for the engine.
@@ -84,7 +97,7 @@ Automatic, in `Car._update_gearbox`, deciding as a driver would:
 
 Flat out from a standstill, the car stays in first up to about 113 km/h, the wheels spinning less and less (138 % slip at 50 km/h, 19 % at 100 km/h).
 
-**Reverse**: at a stop (below 0.5 m/s), holding the brake (> 0.5) without throttle for 0.4 s engages reverse. In reverse the pedals swap: brake drives, throttle brakes. Throttle at a stop goes back to first.
+**Reverse**: at a stop (below `stop_speed`, 0.5 m/s), holding the brake pressed (above `pedal_pressed`, 0.5) with the throttle released (below `pedal_released`, 0.1) for `reverse_delay` (0.4 s) engages reverse. In reverse the pedals swap: brake drives, throttle brakes. The throttle pressed at a stop, brake released, goes back to first. These thresholds are general physics settings.
 
 ### Aerodynamics
 
@@ -93,7 +106,7 @@ Flat out from a standstill, the car stays in first up to about 113 km/h, the whe
 
 ### General physics settings
 
-Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `vehicle/physics_settings.tres` holds their values, and `Car.physics` loads that file. The editor rewrites a .tres without its comments when it saves it, so this table is the reference for what each one does; keep it in step with the file.
+Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `vehicle/physics_settings.tres` holds their values, and `Car.physics` loads that file. This table is the reference for what each one does; keep it in step with the file.
 
 | Group | Parameter | Value | Role |
 | --- | --- | --- | --- |
@@ -102,6 +115,10 @@ Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resour
 | | `bump_stiffness` | 10 | Bump stop stiffness, as a multiple of the spring rate: the car never bottoms out through the ground. |
 | | `max_travel` | 0.08 m | Largest upward travel, bump stop included. A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there; anything higher is for the collision shapes. Must stay below `wheel_box_clearance`. |
 | | `max_damper_speed` | 2 m/s | Damper speed limit. A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. |
+| Gearbox automation | `stop_speed` | 0.5 m/s | Below it the car counts as stopped, for engaging reverse or first gear. |
+| | `pedal_pressed` | 0.5 | Pedal position above which a pedal counts as pressed. |
+| | `pedal_released` | 0.1 | Pedal position below which a pedal counts as released. |
+| | `reverse_delay` | 0.4 s | How long the brake must be held at a stop before reverse engages. |
 | Collision | `wheel_box_clearance` | 0.15 m | Gap between the bottom of a wheel and its collision box, so the boxes never touch flat ground. |
 | Numerics | `spin_epsilon` | 0.05 rad/s | Nudge used to measure how fast the tyre force changes with wheel spin, for the implicit spin integration. |
 
@@ -109,7 +126,7 @@ Before `max_travel`, `max_damper_speed` and the wheel boxes, grazing the bridge 
 
 ### Tuning values
 
-Current values of `CarSetup` (prototype 01):
+Values of `vehicle/setups/prototype-01.tres` (`CarSetup`, prototype 01); keep this table in step with the file:
 
 | Group | Parameter | Value | Effect |
 | --- | --- | --- | --- |
