@@ -187,6 +187,55 @@ A slide is shown and heard, so the driver knows the tyres have let go. Both node
 
 A `--write-movie` render with a .png path also writes the sound as a .wav, which is how the sound is checked without listening. A flat-out start rose from about 250 Hz at idle to about 1 000 Hz while the wheels spun.
 
+### Engine sound settings
+
+`settings/sounds/v10.tres` (`EngineSoundSettings`, declared in `vehicle/engine_sound_settings.gd`), loaded by `EngineSound.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Tone | `pulses_per_turn` | 5 | Firing pulses per crankshaft turn: half the cylinders of a four-stroke (5 for a V10). |
+|  | `harmonics` | 1, 0.6, 0.35, 0.2 | Amplitudes of the firing frequency and its harmonics (1×, 2×, 3×…). |
+|  | `half_order` | 0.25 | Amplitude of the half-order component: the roughness of the crank. |
+| Volume | `idle_level` | 0.18 | Volume with the throttle closed (0 to 1). |
+|  | `full_level` | 0.45 | Volume with the throttle fully open (0 to 1). |
+|  | `overrun_factor` | 0.8 | Volume on overrun (engine braking), as a share of idle_level. |
+|  | `unit_size` | 8 m | Distance at which the sound is heard at full volume. |
+| Response | `rpm_response` | 30 1/s | How fast the tone follows the rpm. |
+|  | `level_response` | 12 1/s | How fast the volume follows the throttle. |
+| Synthesis | `mix_rate` | 22050 Hz | Sample rate of the generated sound. |
+|  | `buffer_length` | 0.1 s | Length of the audio buffer: shorter reacts faster, longer is safer against gaps. |
+
+### Tyre effects settings
+
+`settings/tyre_effects.tres` (`TyreEffectsSettings`, declared in `vehicle/tyre_effects_settings.gd`), loaded by `TyreEffects.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Smoke | `smoke_slip` | 3 m/s | Sliding speed of a contact patch above which its tyre smokes. |
+|  | `smoke_amount` | 48 puffs | Number of puffs alive at once per wheel. |
+|  | `smoke_lifetime` | 1.6 s | Lifetime of a puff. |
+|  | `smoke_spread` | 45 degrees | Spread of the puffs around the vertical. |
+|  | `smoke_speed_min` | 0.3 m/s | Slowest initial speed of a puff. |
+|  | `smoke_speed_max` | 1.2 m/s | Fastest initial speed of a puff. |
+|  | `smoke_rise` | 0.5 m/s² | Upward acceleration of the puffs. |
+|  | `smoke_damping_min` | 0.5 m/s² | Lowest slowdown of a puff. |
+|  | `smoke_damping_max` | 1 m/s² | Highest slowdown of a puff. |
+|  | `smoke_size_min` | 0.8 m | Smallest size of a puff at the end of its life. |
+|  | `smoke_size_max` | 1.4 m | Largest size of a puff at the end of its life. |
+|  | `smoke_size_start` | 0.4 | Size of a puff when it appears, as a share of its final size. |
+|  | `smoke_color` | (0.85, 0.86, 0.87, 0.55) | Color of a new puff (it fades to transparent). |
+| Squeal | `squeal_start` | 1.5 m/s | Sliding speed at which the squeal starts. |
+|  | `squeal_full` | 10 m/s | Sliding speed at which the squeal reaches full volume. |
+|  | `squeal_level` | 0.35 | Squeal volume at full slide (0 to 1). |
+|  | `squeal_pitch_low` | 700 Hz | Squeal pitch at the start of a slide. |
+|  | `squeal_pitch_high` | 1100 Hz | Squeal pitch at full slide. |
+|  | `squeal_resonance` | 12 | Sharpness of the squeal filter (higher is more tonal). |
+|  | `squeal_gain` | 4 | Gain applied after the filter. |
+|  | `level_response` | 15 1/s | How fast the squeal volume follows the slide. |
+|  | `unit_size` | 8 m | Distance at which the squeal is heard at full volume. |
+|  | `mix_rate` | 22050 Hz | Sample rate of the squeal. |
+|  | `buffer_length` | 0.1 s | Length of the audio buffer. |
+
 ## Controls and drivers
 
 - `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions in code, so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap` (keys and buttons in the README).

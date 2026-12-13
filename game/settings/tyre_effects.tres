@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TyreEffectsSettings" format=3]
+
+[ext_resource type="Script" path="res://vehicle/tyre_effects_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+smoke_slip = 3.0
+smoke_amount = 48
+smoke_lifetime = 1.6
+smoke_spread = 45.0
+smoke_speed_min = 0.3
+smoke_speed_max = 1.2
+smoke_rise = 0.5
+smoke_damping_min = 0.5
+smoke_damping_max = 1.0
+smoke_size_min = 0.8
+smoke_size_max = 1.4
+smoke_size_start = 0.4
+smoke_color = Color(0.85, 0.86, 0.87, 0.55)
+squeal_start = 1.5
+squeal_full = 10.0
+squeal_level = 0.35
+squeal_pitch_low = 700.0
+squeal_pitch_high = 1100.0
+squeal_resonance = 12.0
+squeal_gain = 4.0
+level_response = 15.0
+unit_size = 8.0
+mix_rate = 22050.0
+buffer_length = 0.1
