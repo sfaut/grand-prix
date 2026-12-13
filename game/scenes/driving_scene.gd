@@ -6,7 +6,8 @@ extends Node3D
 ## - "--autotest": a scripted driver takes over, runs its checks and quits
 ##   (meant for the flat test ground);
 ## - "--camera=cockpit": starts in the cockpit view;
-## - "--spawn=<m>": starts that many meters along the lap of the track.
+## - "--spawn=<m>": starts that many meters along the lap of the track;
+## - "--driver=ai": the computer drives the car around the track.
 
 ## Default start: this far along the lap, a few meters behind the start line.
 const DEFAULT_SPAWN := -8.0
@@ -17,6 +18,7 @@ const DEFAULT_SPAWN := -8.0
 
 
 func _ready() -> void:
+	InputSetup.register()
 	var args := OS.get_cmdline_user_args()
 	_camera.car = _car
 	_telemetry.car = _car
@@ -31,7 +33,12 @@ func _ready() -> void:
 		_car.place(track.spawn_transform(spawn))
 		_car.reset_provider = track.spawn_near
 	var driver: Node
-	if "--autotest" in args:
+	if track and "--driver=ai" in args:
+		var ai := TrackDriver.new()
+		ai.car = _car
+		ai.track = track
+		driver = ai
+	elif "--autotest" in args:
 		var autotest := AutotestDriver.new()
 		autotest.car = _car
 		driver = autotest
