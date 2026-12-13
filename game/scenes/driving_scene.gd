@@ -1,0 +1,42 @@
+extends Node3D
+## Driving scene: the car, a camera, the telemetry overlay and, when the scene
+## has a child named "Track", the circuit the car starts on.
+##
+## User arguments (after "--" on the Godot command line):
+## - "--autotest": a scripted driver takes over, runs its checks and quits
+##   (meant for the flat test ground);
+## - "--camera=cockpit": starts in the cockpit view;
+## - "--spawn=<m>": starts that many meters along the lap of the track.
+
+## Default start: this far along the lap, a few meters behind the start line.
+const DEFAULT_SPAWN := -8.0
+
+@onready var _car: Car = $Car
+@onready var _camera: CarCamera = $Camera
+@onready var _telemetry: Telemetry = $Telemetry
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	_camera.car = _car
+	_telemetry.car = _car
+	if "--camera=cockpit" in args:
+		_camera.view = CarCamera.View.COCKPIT
+	var track := get_node_or_null(^"Track") as FigureEightTrack
+	if track:
+		var spawn := DEFAULT_SPAWN
+		for arg in args:
+			if arg.begins_with("--spawn="):
+				spawn = arg.get_slice("=", 1).to_float()
+		_car.place(track.spawn_transform(spawn))
+		_car.reset_provider = track.spawn_near
+	var driver: Node
+	if "--autotest" in args:
+		var autotest := AutotestDriver.new()
+		autotest.car = _car
+		driver = autotest
+	else:
+		var player := PlayerDriver.new()
+		player.car = _car
+		driver = player
+	add_child(driver)

@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/driving_scene.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+[ext_resource type="Script" path="res://camera/car_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://ui/telemetry.gd" id="4_telemetry"]
+[ext_resource type="Script" path="res://track/figure_eight_track.gd" id="5_track"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.79, 0.83, 0.87, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.6, 0.62, 1)
+ambient_light_energy = 0.27
+
+[node name="FigureEight" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.6, -0.651, 0.465, 0, 0.581, 0.814, -0.8, -0.488, 0.349, 4, 7, 3)
+light_energy = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Track" type="Node3D" parent="."]
+script = ExtResource("5_track")
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("3_camera")
+
+[node name="Telemetry" type="CanvasLayer" parent="."]
+script = ExtResource("4_telemetry")

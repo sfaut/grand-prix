@@ -22,8 +22,10 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 │   ├── assets/cars/        Cars exported by the configurator (.glb)
 │   ├── vehicle/            Car physics (suspension, tyres, drivetrain, aero)
 │   ├── drivers/            Player and autotest drivers
+│   ├── track/              Figure-eight test circuit generator
 │   ├── camera/, ui/        Car camera, telemetry overlay
-│   └── scenes/             Test ground (main scene), showroom
+│   ├── shaders/            Ground grid, road surface
+│   └── scenes/             Figure-eight circuit (main scene), flat test ground, showroom
 └── tools/
     └── car-configurator/   3D single-seater configurator (Vue 3 + Vite + TypeScript + Three.js)
 ```
@@ -36,21 +38,21 @@ Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the brow
 godot --path game
 ```
 
-The main scene is a flat test ground with the drivable prototype car.
+The main scene is a figure-eight test circuit (1.9 km, one straight crossing over the other on a 7 m bridge) with the drivable prototype car. User arguments: `-- --spawn=<m>` starts that far along the lap (the bridge top is at 1122 m), `-- --camera=cockpit` starts in the cockpit view. `scenes/test_ground.tscn` is a flat, endless grid.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
 | Throttle | Up / W | Right trigger |
 | Brake (hold at a stop to reverse) | Down / S | Left trigger |
 | Steer | Left, Right / A, D | Left stick |
-| Reset the car | R | Start |
+| Reset the car on the road nearby | R | Start |
 | Chase or cockpit camera | C | Y |
 | Telemetry overlay | F3 / T | Back |
 
-A scripted driver checks the physics without a window (acceleration, top speed, braking, rest, steady circle); it exits with code 1 when a check fails, and `--trace` prints the telemetry every second:
+On the flat test ground, a scripted driver checks the physics without a window (acceleration, top speed, braking, rest, steady circle); it exits with code 1 when a check fails, and `--trace` prints the telemetry every second:
 
 ```sh
-godot --headless --path game --fixed-fps 240 -- --autotest
+godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --autotest
 ```
 
 `scenes/showroom.tscn` displays an imported car (`-- --angle=39.4` for a fixed view).

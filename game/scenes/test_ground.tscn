@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://scenes/test_ground.gd" id="1_scene"]
+[ext_resource type="Script" path="res://scenes/driving_scene.gd" id="1_scene"]
 [ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
 [ext_resource type="Script" path="res://camera/car_camera.gd" id="3_camera"]
 [ext_resource type="Script" path="res://ui/telemetry.gd" id="4_telemetry"]
