@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cars/prototype-01.glb" id="1_car"]
+[ext_resource type="Script" path="res://scenes/showroom.gd" id="2_script"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.79, 0.83, 0.87, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.87, 0.91, 0.95, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(60, 60)
+
+[node name="Showroom" type="Node3D"]
+script = ExtResource("2_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.36, 0.48, 0, 0.8, 0.6, -0.6, -0.48, 0.64, 0, 7, 0)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Car" parent="." instance=ExtResource("1_car")]
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 35.0
