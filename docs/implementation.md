@@ -6,26 +6,9 @@ Deferred features are listed in [backlog.md](backlog.md).
 
 ## Where the tuning values live
 
-Values meant to be tuned are kept in data files, one per subject; this document explains each of them. The scripts that declare them only document their meaning and give neutral defaults (0): Godot's editor leaves out of a .tres every value equal to its script default when it saves the file, so the file must differ from the defaults to keep every value. The editor also drops comments from a .tres, which is why the explanations live here.
+Every value meant to be tuned lives in a data file under `game/settings/`, one per subject: the cars of the teams, the physics shared by all cars, the sounds, the drivers, the controls, the camera, the overlays, the circuit and the checks. [The settings guide](../game/settings/README.md), next to the files, lists them and explains each value. Each script loads its file through an exported `settings` variable, preloaded by default, so a node can be pointed at another file (a second engine sound, a weaker computer driver) without touching the code.
 
-| File | Content | Documented in |
-| --- | --- | --- |
-| `settings/cars/<car>.tres` (`CarSetup`) | One per car, for the teams: mass, suspension, tyres, engine, gearbox, brakes, aero | [Tuning values](#tuning-values) |
-| `settings/physics.tres` (`PhysicsSettings`) | Shared by every car: suspension limits, gearbox automation, numerics | [General physics settings](#general-physics-settings) |
-| `settings/sounds/v10.tres` (`EngineSoundSettings`) | Character of an engine sound, one file per engine type | [Engine sound settings](#engine-sound-settings) |
-| `settings/tyre_effects.tres` (`TyreEffectsSettings`) | Tyre smoke and squeal | [Tyre effects settings](#tyre-effects-settings) |
-| `settings/player_driver.tres` (`PlayerDriverSettings`) | Keyboard and gamepad steering | [Player driver settings](#player-driver-settings) |
-| `settings/ai_driver.tres` (`TrackDriverSettings`) | Skill of the computer driver; a weaker driver deviates from these values | [Computer driver settings](#computer-driver-settings) |
-| `settings/camera.tres` (`CameraSettings`) | Chase and cockpit views, field of view | [Camera settings](#camera-settings) |
-| `settings/hud.tres` (`HudSettings`) | Race overlay, minimap and telemetry: colors, sizes, fonts | [Overlay settings](#overlay-settings) |
-| `settings/race.tres` (`RaceSettings`) | Start position and lap counting | [Race settings](#race-settings) |
-| `settings/tracks/figure_eight.tres` (`FigureEightSettings`) | Shape and look of the figure-eight circuit | [Circuit settings](#circuit-settings) |
-| `settings/showroom.tres` (`ShowroomSettings`) | Showroom camera orbit | [Showroom settings](#showroom-settings) |
-| `settings/autotest.tres` (`AutotestSettings`) | Autotest phases and check thresholds | [Autotest settings](#autotest-settings) |
-
-`car.tscn` points the car at its setup file (`Car.setup`); a car without one stops at startup. Every other script loads its file through an exported `settings` variable (`race` in the driving scene), preloaded by default: a scene or a script can point a node at another file, for instance a second engine sound or a weaker computer driver, without touching the code.
-
-What stays in the code: unit conversions (3.6 between m/s and km/h, 9.8 m/s² for g), the shapes of the formulas themselves, the input bindings (`drivers/input_setup.gd`, see [Controls and drivers](#controls-and-drivers)), and the defaults of the shader uniforms in `shaders/*.gdshader` (road markings and ground grid), which the scripts override where a setting exists.
+What stays in the code: unit conversions (3.6 between m/s and km/h, 9.8 m/s² for g), the shapes of the formulas themselves, and the defaults of the shader uniforms in `shaders/*.gdshader` (road markings and ground grid), which the scripts override where a setting exists.
 
 ## Conventions
 
@@ -114,77 +97,7 @@ Flat out from a standstill, the car stays in first up to about 113 km/h, the whe
 - **Downforce**: `½·ρ·v²·lift_area`, along the car's down axis, split between points over the front and rear axles by `aero_front_share`. More front share sharpens the turn-in at speed.
 - **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 305 km/h in sixth.
 
-### General physics settings
-
-Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `settings/physics.tres` holds their values, and `Car.physics` loads that file. This table is the reference for what each one does; keep it in step with the file.
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Suspension | `anchor_height` | 0.25 m | Height of the ray's start above the wheel center, inside the body. The ray reaches `anchor_height + droop + radius` down. |
-| | `bump_travel` | 0.05 m | Upward travel from static ride height before the bump stop. |
-| | `bump_stiffness` | 10 | Bump stop stiffness, as a multiple of the spring rate: the car never bottoms out through the ground. |
-| | `max_travel` | 0.08 m | Largest upward travel, bump stop included. A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there; anything higher is for the collision shapes. Must stay below `wheel_box_clearance`. |
-| | `max_damper_speed` | 2 m/s | Damper speed limit. A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. |
-| Gearbox automation | `stop_speed` | 0.5 m/s | Below it the car counts as stopped, for engaging reverse or first gear. |
-| | `pedal_pressed` | 0.5 | Pedal position above which a pedal counts as pressed. |
-| | `pedal_released` | 0.1 | Pedal position below which a pedal counts as released. |
-| | `reverse_delay` | 0.4 s | How long the brake must be held at a stop before reverse engages. |
-| Collision | `wheel_box_clearance` | 0.15 m | Gap between the bottom of a wheel and its collision box, so the boxes never touch flat ground. |
-| Numerics | `spin_epsilon` | 0.05 rad/s | Nudge used to measure how fast the tyre force changes with wheel spin, for the implicit spin integration. |
-
-Before `max_travel`, `max_damper_speed` and the wheel boxes, grazing the bridge rail at 150 km/h sent the car up to 68 m.
-
-### Tuning values
-
-Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep this table in step with the file:
-
-| Group | Parameter | Value | Effect |
-| --- | --- | --- | --- |
-| Body | `mass` | 600 kg | |
-| | `front_weight` | 0.45 | Share of the weight on the front axle |
-| | `cg_height` | 0.28 m | Higher: more weight transfer, more roll |
-| | `inertia` | (1000, 1100, 180) kg·m² | Pitch, yaw, roll |
-| Springs | `spring_rate_front` / `rear` | 150 000 / 170 000 N/m | Stiffer: less travel, quicker response |
-| | `damping_ratio` | 0.45 | Fraction of critical damping |
-| | `anti_roll_front` / `rear` | 40 000 / 30 000 N/m | Balance between understeer and oversteer |
-| | `droop` | 0.05 m | Hanging travel without contact |
-| Tyres | `grip` | 1.7 | Friction coefficient at nominal load |
-| | `load_sensitivity` | 0.1 | Loss of μ per nominal load of extra load |
-| | `nominal_load` | 3 000 N | At `reference_width` |
-| | `reference_width` | 0.3 m | Nominal load scales with the tyre width |
-| | `peak_slip_ratio` | 0.10 | Longitudinal slip of peak force |
-| | `peak_slip_angle` | 0.10 (tan) | About 5.7° |
-| | `tyre_shape_longitudinal` | 1.4 | Drop after the peak: 81 % left spinning or locked |
-| | `tyre_shape_lateral` | 1.25 | 92 % left in a full slide |
-| | `rolling_resistance` | 0.015 | |
-| | `slip_speed_floor` | 5 m/s | |
-| Steering | `max_steer_angle` | 20° | |
-| Engine | `torque_curve` | 110 N·m at 3 000 rpm, 220 at 6 000, 320 at 9 000, 370 at 11 500, 355 at 13 500, 320 at 14 500 | |
-| | `idle_rpm` / `redline_rpm` | 3 000 / 14 500 | |
-| | `launch_rpm` | 8 000 | Engine speed held by the slipping clutch at full throttle |
-| | `engine_brake` | 50 N·m | |
-| | `engine_inertia` | 0.15 kg·m² | |
-| Gearbox | `gear_ratios` | 2.93, 2.2, 1.75, 1.45, 1.22, 1.05 | |
-| | `reverse_ratio` | 3.0 | |
-| | `final_drive` | 5.4 | |
-| | `efficiency` | 0.9 | |
-| | `upshift_rpm` / `downshift_rpm` | 13 800 / 7 500 | Compared with the road rpm |
-| | `shift_time` | 0.06 s | Drive cut during a gear change |
-| Wheels | `wheel_inertia_front` / `rear` | 0.9 / 1.2 kg·m² | |
-| Brakes | `brake_torque_front` / `rear` | 2 600 / 1 900 N·m | Balance 58 % front |
-| Aero | `lift_area` | 3.0 m² | Downforce coefficient × area |
-| | `drag_area` | 1.1 m² | Drag coefficient × area |
-| | `aero_front_share` | 0.45 | |
-| | `air_density` | 1.225 kg/m³ | |
-
-Tuning tips:
-
-- **Too much understeer**: lower the front anti-roll bar, raise the rear one, move `aero_front_share` forward, or raise `front_weight`.
-- **Snap oversteer**: lower `tyre_shape_lateral` (gentler drop after the peak) or raise `peak_slip_angle` (a wider peak).
-- **Wheelspin that runs away**: lower `tyre_shape_longitudinal`; a spinning tyre that keeps less force leaves more torque to spin it further.
-- **Wheelspin out of slow corners**: lower the first gear ratios or the low-rpm torque.
-- **Brakes lock**: lower the brake torques, or move the balance towards the axle that doesn't lock.
-- **Car bounces**: raise `damping_ratio`. **Car bottoms out**: raise the springs.
+Values shared by every car (suspension limits, gearbox automation, collision, numerics): `settings/physics.tres`, explained in [the settings guide](../game/settings/README.md#general-physics). The values of each car, with tuning tips: `settings/cars/<car>.tres`, explained in [the settings guide](../game/settings/README.md#car-setup).
 
 ## Wheelspin cues
 
@@ -197,75 +110,18 @@ A slide is shown and heard, so the driver knows the tyres have let go. Both node
 
 A `--write-movie` render with a .png path also writes the sound as a .wav, which is how the sound is checked without listening. A flat-out start rose from about 250 Hz at idle to about 1 000 Hz while the wheels spun.
 
-### Engine sound settings
-
-`settings/sounds/v10.tres` (`EngineSoundSettings`, declared in `vehicle/engine_sound_settings.gd`), loaded by `EngineSound.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Tone | `pulses_per_turn` | 5 | Firing pulses per crankshaft turn: half the cylinders of a four-stroke (5 for a V10). |
-|  | `harmonics` | 1, 0.6, 0.35, 0.2 | Amplitudes of the firing frequency and its harmonics (1×, 2×, 3×…). |
-|  | `half_order` | 0.25 | Amplitude of the half-order component: the roughness of the crank. |
-| Volume | `idle_level` | 0.18 | Volume with the throttle closed (0 to 1). |
-|  | `full_level` | 0.45 | Volume with the throttle fully open (0 to 1). |
-|  | `overrun_factor` | 0.8 | Volume on overrun (engine braking), as a share of idle_level. |
-|  | `unit_size` | 8 m | Distance at which the sound is heard at full volume. |
-| Response | `rpm_response` | 30 1/s | How fast the tone follows the rpm. |
-|  | `level_response` | 12 1/s | How fast the volume follows the throttle. |
-| Synthesis | `mix_rate` | 22050 Hz | Sample rate of the generated sound. |
-|  | `buffer_length` | 0.1 s | Length of the audio buffer: shorter reacts faster, longer is safer against gaps. |
-
-### Tyre effects settings
-
-`settings/tyre_effects.tres` (`TyreEffectsSettings`, declared in `vehicle/tyre_effects_settings.gd`), loaded by `TyreEffects.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Smoke | `smoke_slip` | 3 m/s | Sliding speed of a contact patch above which its tyre smokes. |
-|  | `smoke_amount` | 48 puffs | Number of puffs alive at once per wheel. |
-|  | `smoke_lifetime` | 1.6 s | Lifetime of a puff. |
-|  | `smoke_spread` | 45 degrees | Spread of the puffs around the vertical. |
-|  | `smoke_speed_min` | 0.3 m/s | Slowest initial speed of a puff. |
-|  | `smoke_speed_max` | 1.2 m/s | Fastest initial speed of a puff. |
-|  | `smoke_rise` | 0.5 m/s² | Upward acceleration of the puffs. |
-|  | `smoke_damping_min` | 0.5 m/s² | Lowest slowdown of a puff. |
-|  | `smoke_damping_max` | 1 m/s² | Highest slowdown of a puff. |
-|  | `smoke_size_min` | 0.8 m | Smallest size of a puff at the end of its life. |
-|  | `smoke_size_max` | 1.4 m | Largest size of a puff at the end of its life. |
-|  | `smoke_size_start` | 0.4 | Size of a puff when it appears, as a share of its final size. |
-|  | `smoke_color` | (0.85, 0.86, 0.87, 0.55) | Color of a new puff (it fades to transparent). |
-| Squeal | `squeal_start` | 1.5 m/s | Sliding speed at which the squeal starts. |
-|  | `squeal_full` | 10 m/s | Sliding speed at which the squeal reaches full volume. |
-|  | `squeal_level` | 0.35 | Squeal volume at full slide (0 to 1). |
-|  | `squeal_pitch_low` | 700 Hz | Squeal pitch at the start of a slide. |
-|  | `squeal_pitch_high` | 1100 Hz | Squeal pitch at full slide. |
-|  | `squeal_resonance` | 12 | Sharpness of the squeal filter (higher is more tonal). |
-|  | `squeal_gain` | 4 | Gain applied after the filter. |
-|  | `level_response` | 15 1/s | How fast the squeal volume follows the slide. |
-|  | `unit_size` | 8 m | Distance at which the squeal is heard at full volume. |
-|  | `mix_rate` | 22050 Hz | Sample rate of the squeal. |
-|  | `buffer_length` | 0.1 s | Length of the audio buffer. |
+Their values: `settings/sounds/v10.tres` and `settings/tyre_effects.tres`, explained in [the settings guide](../game/settings/README.md#engine-sound).
 
 ## Controls and drivers
 
-- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions in code, so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap` (keys and buttons in the README).
+- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions with the bindings of `settings/controls.tres` ([Controls](../game/settings/README.md#controls)), so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap`. A binding names a key, a gamepad button or a gamepad axis (`key:W`, `button:start`, `axis:trigger_right`); an unknown one is reported at startup.
 - A driver is a node that writes a car's `CarControls` every physics step.
 - `PlayerDriver`: triggers and stick read as is; keyboard steering moves towards the key's target at 3 locks/s and back to center at 5 locks/s. The steering range narrows with speed, down to 35 % at 70 m/s, since a key or a stick can't dose small angles at high speed like a wheel can.
 - `TrackDriver`: the computer driver (`--driver=ai`), see [Computer driver](#computer-driver).
 - `AutotestDriver`: see [Checks](#checks).
 - The keyboard gives the throttle and brake at 0 or 100 %. At full throttle in first or second gear the engine pushes about twice what the rear tyres transmit, as on a real single-seater: the car is traction-limited at low speed, and full throttle out of a slow corner spins it. A gamepad trigger doses the throttle.
 
-### Player driver settings
-
-`settings/player_driver.tres` (`PlayerDriverSettings`, declared in `drivers/player_driver_settings.gd`), loaded by `PlayerDriver.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Keyboard steering | `key_steer_rate` | 3 full locks per second | Speed of the keyboard steering towards the key's lock. |
-|  | `key_return_rate` | 5 full locks per second | Speed of the keyboard steering back to center. |
-| Gamepad | `pad_deadzone` | 0.08 | Stick deflection below which the gamepad steering is ignored (0 to 1). |
-| Steering range | `steer_range_speed` | 70 m/s | Speed at which the steering range reaches its minimum. |
-|  | `steer_range_min` | 0.35 | Share of the steering range kept at steer_range_speed: a key or a stick cannot dose small angles at speed like a wheel can. |
+Their values: `settings/player_driver.tres` and `settings/controls.tres`, explained in [the settings guide](../game/settings/README.md#player-driver).
 
 ## Camera
 
@@ -275,26 +131,11 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 - **Cockpit**: the eye is at the model's `Driver` node plus `eye_offset` (12.5 cm up, 6 cm forward: inside the helmet at visor height), looking forward with a `cockpit_tilt` of 3° down. The driver node is hidden in this view. Without a driver node, `cockpit_offset` gives the eye position in the car's frame.
 - **Field of view**: `base_fov` (60°) plus up to `speed_fov` (12°) at `speed_fov_speed` (300 km/h), for the sense of speed.
 
-### Camera settings
-
-`settings/camera.tres` (`CameraSettings`, declared in `camera/camera_settings.gd`), loaded by `CarCamera.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Chase | `chase_offset` | (0, 1.5, -6) m | Position of the chase camera relative to the car, in its smoothed heading frame (front is +Z). |
-|  | `chase_stiffness` | 4 1/s | How fast the chase camera swings behind the car when it turns (higher is stiffer). |
-|  | `chase_look_ahead` | 3 m | Distance ahead of the car that the chase camera looks at. |
-|  | `chase_look_height` | 0.6 m | Height above the car origin that the chase camera looks at. |
-| Cockpit | `eye_offset` | (0, 0.125, 0.06) m | Eye position relative to the driver node of the car model (its origin sits at the base of the helmet), in the car's frame. |
-|  | `cockpit_offset` | (0, 0.68, 0.1) m | Eye position used when the model has no driver node, in the car's frame. |
-|  | `cockpit_tilt` | 3 degrees | Downward tilt of the gaze in the cockpit view. |
-| Field of view | `base_fov` | 60 degrees | Field of view at rest. |
-|  | `speed_fov` | 12 degrees | Extra field of view at speed_fov_speed, for the sense of speed. |
-|  | `speed_fov_speed` | 300 km/h | Speed at which the extra field of view is reached. |
+Its values: `settings/camera.tres`, explained in [the settings guide](../game/settings/README.md#camera).
 
 ## Telemetry
 
-`ui/telemetry.gd` (`Telemetry`, a `CanvasLayer`), toggled with F3, T or Back: speed, gear, rpm, engine torque, pedals, steering, downforce, then per wheel the load, suspension travel, spin, slip ratio, slip angle and tyre forces. `Telemetry.describe(car)` builds the same text for the autotest trace. It refreshes `telemetry_refresh_rate` times a second (10) and shares the look of the race overlay ([Overlay settings](#overlay-settings)).
+`ui/telemetry.gd` (`Telemetry`, a `CanvasLayer`), toggled with F3, T or Back: speed, gear, rpm, engine torque, pedals, steering, downforce, then per wheel the load, suspension travel, spin, slip ratio, slip angle and tyre forces. `Telemetry.describe(car)` builds the same text for the autotest trace. It refreshes `telemetry_refresh_rate` times a second (10) and shares the look of the race overlay ([Overlay settings](../game/settings/README.md#overlays)).
 
 ## Scenes
 
@@ -303,17 +144,7 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 - `scenes/test_ground.tscn`: a flat 6 km grid (thin lines every meter, thick ones every 10 m, from `shaders/grid_ground.gdshader`), used by the autotest.
 - `scenes/showroom.tscn`: an imported car on a plain floor, with an orbit camera; `-- --angle=<degrees>` holds a fixed view.
 
-### Showroom settings
-
-`settings/showroom.tres` (`ShowroomSettings`, declared in `scenes/showroom_settings.gd`), loaded by the showroom script (`settings`). Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Orbit | `orbit_speed` | 0.25 rad/s | Turning speed of the camera around the car. |
-|  | `orbit_distance` | 8 m | Horizontal distance from the camera to the car. |
-|  | `orbit_height` | 2.6 m | Height of the camera. |
-|  | `start_angle` | 0.8 rad | Angle of the camera at start. |
-|  | `look_height` | 0.35 m | Height of the point the camera looks at. |
+Its values: `settings/showroom.tres`, explained in [the settings guide](../game/settings/README.md#showroom).
 
 ### Lighting
 
@@ -325,7 +156,7 @@ The scenes share the configurator's lighting, calibrated by sampling pixels of b
 
 ## Figure-eight circuit
 
-Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader`. The whole circuit is generated in `_ready` from its settings ([Circuit settings](#circuit-settings)).
+Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader`. The whole circuit is generated in `_ready` from its settings ([Circuit settings](../game/settings/README.md#figure-eight-circuit)).
 
 - **Centerline**: a lemniscate of Gerono, `x = a·cos t, z = b·sin 2t`, with `a` = `half_length` (400 m) and `b` = `half_width` (100 m). The ends have a radius of `4b²/a` (100 m); the straights cross at the origin at `2·atan(2b/a)` (53°). The lap is 1 902 m.
 - **Sampling**: the curve is sampled finely (8 192 points from `start_t`), measured, then resampled every `sample_step` (about 2 m, adjusted to divide the lap). Distances along the lap (`s`) start at 0 on the start line, at `t = 3π/2 − 0.4`, on the straight that passes under the bridge.
@@ -338,104 +169,31 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 - **Road shader**: UV.x is the lateral offset from the centerline in meters, UV.y the distance along the lap. It paints asphalt, white edge lines (0.25 m) inside the road edges, the concrete shoulder, and a checkered start line (0.5 m squares over 1.5 m).
 - **API**: `point_at(s)`, `tangent_at(s)`, `spawn_transform(s)` (on the centerline, facing the direction of travel), `nearest_s(position, hint, window)` (without a hint, a search over all samples; with a recent result as hint, only the samples within `window`, `search_window` (60 m) by default: cheap enough for every frame, and it stays on the right pass at the crossing), and `spawn_near(position)` (used for resets).
 
-### Circuit settings
-
-One file per circuit of this kind: another eight is another file. `settings/tracks/figure_eight.tres` (`FigureEightSettings`, declared in `track/figure_eight_settings.gd`), loaded by `FigureEightTrack.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Shape | `half_length` | 400 m | Half the length of the eight (a in x = a·cos t). |
-|  | `half_width` | 100 m | Half the width of the eight (b in z = b·sin 2t). |
-|  | `start_t` | 4.31238898038469 rad | Position of the start line on the curve (parameter t): 3π/2 − 0.4, on the straight that passes under the bridge. |
-|  | `fine_samples` | 8192 points | Points used to measure the curve. |
-|  | `sample_step` | 2 m | Distance between centerline samples (adjusted to divide the lap). |
-| Bridge | `bridge_height` | 7 m | Height of the road surface at the top of the bridge. |
-|  | `bridge_spread` | 100 m | Spread of the bridge ramps (standard deviation of the bell curve); the steepest slope is bridge_height / (bridge_spread·√e). |
-|  | `other_pass_distance` | 100 m | Distance along the lap beyond which a stretch of road counts as the other pass of the crossing. |
-| Road | `road_width` | 12 m | Width of the road between its edge lines. |
-|  | `shoulder_width` | 1 m | Concrete shoulder outside each edge line. |
-|  | `deck_thickness` | 0.6 m | Thickness of the road deck. |
-|  | `spawn_height` | 0.02 m | Height above the road at which a car is placed. |
-|  | `concrete_color` | (0.6, 0.6, 0.58, 1) | Color of the deck sides, underside and pillars. |
-|  | `material_roughness` | 0.9 | Roughness of the concrete and rail materials (0 glossy to 1 matte). |
-| Guard rails | `rail_min_height` | 0.1 m | Guard rails line the road where it is higher than this above the grass. |
-|  | `rail_height` | 0.9 m | Height of the guard rails. |
-|  | `rail_thickness` | 0.2 m | Thickness of the guard rails. |
-|  | `rail_sink` | 0.1 m | Depth of the rail boxes into the deck. |
-|  | `rail_overlap` | 0.1 m | Overlap of a rail box on the next one, so there is no seam to catch on. |
-|  | `rail_friction` | 0.1 | Friction of the guard rails: low, so a car touching one scrapes along. |
-|  | `rail_color` | (0.78, 0.79, 0.8, 1) | Color of the guard rails. |
-| Pillars | `pillar_min_height` | 1.5 m | Pillars hold the bridge where it is higher than this. |
-|  | `pillar_spacing` | 30 m | Distance between pillars. |
-|  | `pillar_radius` | 0.6 m | Radius of a pillar. |
-|  | `pillar_clearance` | 2 m | Distance kept between a pillar and the edge of the road passing beneath. |
-| Ground | `ground_margin` | 300 m | Grass beyond the eight on each side. |
-|  | `ground_depth` | 0.02 m | Depth of the grass below the road. |
-|  | `grass_color` | (0.33, 0.45, 0.24, 1) | Base color of the grass. |
-|  | `grass_line_color` | (0.3, 0.42, 0.22, 1) | Color of the 1 m grid lines on the grass. |
-|  | `grass_major_color` | (0.38, 0.5, 0.28, 1) | Color of the 10 m grid lines on the grass. |
-| Numerics | `search_window` | 60 m | Distance around a recent position searched for the car's place along the lap. |
+Its values: `settings/tracks/figure_eight.tres`, explained in [the settings guide](../game/settings/README.md#figure-eight-circuit).
 
 ## Lap timing
 
 `track/lap_timer.gd` (`LapTimer`) follows a car's distance along the lap every physics step. A lap counts when the car crosses the start line forward (the distance wraps from the end of the lap to its start) after covering `lap_min_coverage` (90 %) of the lap since the last crossing; the first crossing starts the timing, as the car spawns `spawn_distance` (8 m) behind the line. A move longer than `lap_jump` (30 m) in one step is a reset: the lap under way is still timed but marked void, and not kept as last or best.
 
-### Race settings
-
-`settings/race.tres` (`RaceSettings`, declared in `track/race_settings.gd`), loaded by the driving scene (`race`), which hands it to the lap timer (`LapTimer.settings`). Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Start | `spawn_distance` | -8 m | Distance along the lap where the car starts, negative behind the start line. |
-| Lap timing | `lap_min_coverage` | 0.9 | Share of the lap the car must cover between two crossings of the line for a lap to count. |
-|  | `lap_jump` | 30 m | A move along the track longer than this in one step is a reset, which voids the lap. |
+Its values: `settings/race.tres`, explained in [the settings guide](../game/settings/README.md#race).
 
 ## Race overlay
 
-`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), and the minimap in the bottom right corner (`minimap_size`, 300 × 260 px).
+`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), the dashboard in the bottom left corner and the minimap in the bottom right one (`minimap_size`, 240 × 240 px).
+
+`ui/dashboard.gd` (`Dashboard`, a `Control` that draws itself):
+
+- a round rev counter: graduations every 500 rpm, numbered in thousands from 0 to `dash_max_rpm` (15 000) over 270°, and a red band from the car's `redline_rpm` (its rev limiter, 14 500) to the end of the scale; the needle shows `Car.rpm`, drawn from 40 % of the radius outwards to leave the center free;
+- the gear in large type at the center, R in reverse;
+- the speed in km/h, rounded, in the gap at the bottom of the scale.
 
 `ui/minimap.gd` (`Minimap`, a `Control` that draws itself):
 
-- the road is a polyline of points every 8 m; the stretches higher than 1 m are drawn last with a dark outline, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car;
+- it has no background, over the scene; the road is a polyline of points every 8 m with a dark outline, which keeps it readable over the sky or the grass; the stretches higher than 1 m are drawn last, outline included, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car (its position at the arrow's centroid);
 - screen x is −world x and screen y is −world z, so the car's left is the screen's left when it heads up;
-- **fixed** mode fits the whole track; **rotating** mode centers the car with its heading up, showing `minimap_range` (450 m) to the edge; `minimap_rotating` sets the mode at start, M or the D-pad up switches. The rotating map is clipped to its frame (`clip_contents`).
+- **rotating** mode (at start, `minimap_rotating`) is a round map centered on the car with its heading up, showing `minimap_range` (300 m) to the edge; each road segment is cut where it leaves the circle. **Fixed** mode fits the whole track, north up. M or the D-pad up switches.
 
-### Overlay settings
-
-`settings/hud.tres` (`HudSettings`, declared in `ui/hud_settings.gd`), loaded by `Hud.settings`, which hands it to the minimap, and `Telemetry.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Panels | `panel_color` | (0.05, 0.06, 0.07, 0.78) | Background of the overlay panels (red, green, blue, opacity). |
-|  | `font_names` | Consolas, Menlo, monospace | Fonts of the overlay text, the first one installed wins. |
-|  | `panel_padding` | 10 px | Space between a panel edge and its text. |
-|  | `panel_corner` | 6 px | Corner radius of the panels. |
-|  | `text_color` | (0.9, 0.93, 0.95, 1) | Color of the overlay text. |
-|  | `screen_margin` | 12 px | Distance from the screen edges to the panels. |
-| Lap times | `lap_font_size` | 18 px | Text size of the lap times. |
-| Warning lights | `light_font_size` | 20 px | Text size of the warning lights. |
-|  | `light_spacing` | 18 px | Space between the warning lights. |
-|  | `light_slip_factor` | 1.5 | Slip ratio beyond which a wheel counts as spinning (or, negative, locking), as a multiple of the tyre's peak slip ratio. |
-|  | `light_off` | (0.35, 0.37, 0.4, 1) | Color of a warning light that is off. |
-|  | `light_spin` | (1, 0.62, 0.1, 1) | Color of the SPIN light when on. |
-|  | `light_lock` | (1, 0.25, 0.2, 1) | Color of the LOCK light when on. |
-| Minimap | `minimap_size` | (300, 260) px | Size of the minimap. |
-|  | `minimap_rotating` | false | Mode at start: rotating (centered on the car, heading up) instead of fixed. |
-|  | `minimap_range` | 450 m | Distance from the car to the edge of the minimap in rotating mode. |
-|  | `minimap_fit_margin` | 12 px | Margin around the whole track in fixed mode. |
-|  | `minimap_raised_height` | 1 m | Road height above which a stretch is drawn as raised (over the road beneath). |
-|  | `minimap_point_step` | 8 m | Distance between the points of the drawn road. |
-|  | `minimap_road_width` | 4 px | Width of the drawn road. |
-|  | `minimap_outline_width` | 2 px | Width of the outline on each side of a raised stretch. |
-|  | `minimap_road_color` | (0.78, 0.8, 0.82, 1) | Color of the road. |
-|  | `minimap_outline_color` | (0.05, 0.06, 0.07, 1) | Outline of the raised road. |
-|  | `minimap_car_color` | (0.95, 0.76, 0.19, 1) | Color of the car marker and of the start line. |
-|  | `minimap_car_length` | 15 px | Length of the car marker. |
-|  | `minimap_car_width` | 12 px | Width of the car marker. |
-|  | `minimap_start_length` | 14 px | Length of the start line tick. |
-|  | `minimap_start_width` | 2 px | Width of the start line tick. |
-| Telemetry | `telemetry_font_size` | 13 px | Text size of the telemetry. |
-|  | `telemetry_refresh_rate` | 10 updates per second | Refresh rate of the telemetry text. |
+Its values: `settings/hud.tres`, explained in [the settings guide](../game/settings/README.md#overlays).
 
 ## Computer driver
 
@@ -446,24 +204,7 @@ One file per circuit of this kind: another eight is another file. `settings/trac
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
 - It laps in 35.8 s (38.7 s for the first lap, from a standing start).
 
-### Computer driver settings
-
-These values make a fast, clean driver; an opponent of lesser skill gets its own file, with a lower `corner_grip`, a shorter `braking` or a slower pedal dosing. `settings/ai_driver.tres` (`TrackDriverSettings`, declared in `drivers/track_driver_settings.gd`), loaded by `TrackDriver.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Steering | `aim_base` | 8 m | Look-ahead of the steering at a standstill. |
-|  | `aim_time` | 0.5 s | Extra steering look-ahead, in time of travel at the current speed. |
-| Speed | `corner_grip` | 13 m/s² | Lateral acceleration the driver allows itself in corners. |
-|  | `braking` | 18 m/s² | Deceleration the driver counts on to slow down before a corner. |
-|  | `max_speed` | 85 m/s | Speed the driver never exceeds. |
-|  | `probe_step` | 10 m | Distance between the curvature probes ahead. |
-|  | `horizon_extra` | 30 m | Distance probed beyond the braking distance. |
-|  | `brake_gain` | 0.4 per m/s | Brake pedal per m/s above the target speed. |
-| Pedals | `traction_slip` | 0.12 | Slip ratio beyond which the driver eases off a pedal (spin or lock). |
-|  | `pedal_release_rate` | 6 full travel per second | How fast the driver eases off a pedal. |
-|  | `pedal_press_rate` | 3 full travel per second | How fast the driver presses a pedal again. |
-|  | `pedal_min` | 0.2 | Lowest pedal position the driver eases off to. |
+Its values: `settings/ai_driver.tres`, explained in [the settings guide](../game/settings/README.md#computer-driver).
 
 ## Checks
 
@@ -485,35 +226,7 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Circle at 90 km/h | above 1.2 g | 1.52 g |
 | No spin in the circle | sideslip below 10° | 0.84° |
 
-### Autotest settings
-
-The phases and the thresholds above come from `settings/autotest.tres` (`AutotestSettings`, declared in `drivers/autotest_settings.gd`), loaded by `AutotestDriver.settings`. Keep this table in step with the file:
-
-| Group | Parameter | Value | Role |
-| --- | --- | --- | --- |
-| Pedals | `traction_slip` | 0.12 | Slip ratio beyond which the driver eases off a pedal (spin or lock). |
-|  | `pedal_release_rate` | 6 full travel per second | How fast the driver eases off a pedal. |
-|  | `pedal_press_rate` | 3 full travel per second | How fast the driver presses a pedal again. |
-|  | `pedal_min` | 0.2 | Lowest pedal position the driver eases off to. |
-| Phases | `settle_time` | 1.5 s | Time at rest before the run starts. |
-|  | `accelerate_time` | 30 s | Duration of the full-throttle phase. |
-|  | `stop_speed` | 0.05 m/s | Speed at which the braking phase counts as stopped. |
-|  | `rest_time` | 3 s | Duration of the rest phase. |
-|  | `rest_settle` | 0.5 s | Time into the rest phase before the drift is measured. |
-|  | `circle_speed` | 90 km/h | Target speed of the circle phase. |
-|  | `circle_steer` | 0.25 | Steering held during the circle phase (-1 to 1, + to the right). |
-|  | `circle_throttle_gain` | 0.15 per km/h | Throttle per km/h below the circle speed. |
-|  | `circle_brake_gain` | 0.05 per km/h | Brake per km/h above the circle speed. |
-|  | `circle_spin_throttle` | 0.5 | Share of the throttle kept while the driven wheels spin in the circle. |
-|  | `circle_measure_start` | 12 s | Time into the circle phase when the measurements start. |
-|  | `circle_time` | 20 s | Duration of the circle phase. |
-| Checks | `max_0_100` | 3.5 s | Slowest 0-100 km/h time accepted. |
-|  | `min_top_speed` | 290 km/h | Lowest speed accepted after the full-throttle phase. |
-|  | `max_top_speed` | 350 km/h | Highest speed accepted after the full-throttle phase. |
-|  | `max_braking_distance` | 150 m | Longest stop from top speed accepted. |
-|  | `max_rest_drift` | 0.02 m/s | Fastest drift accepted at rest. |
-|  | `min_circle_g` | 1.2 g | Lowest lateral acceleration accepted in the circle. |
-|  | `max_circle_sideslip` | 10 degrees | Largest body sideslip accepted in the circle. |
+Its values: `settings/autotest.tres`, explained in [the settings guide](../game/settings/README.md#autotest).
 
 ### Renders
 
