@@ -64,12 +64,17 @@ extends Resource
 
 @export_group("Engine and gearbox")
 ## Torque curve: (rpm, N·m) points, by increasing rpm.
+## A racing engine is weak low in its rev range: about 30 % of its peak torque
+## at 3 000 rpm, 60 % at 6 000.
 @export var torque_curve := PackedVector2Array([
-	Vector2(4000, 250), Vector2(8000, 330), Vector2(11000, 370),
-	Vector2(13000, 360), Vector2(14500, 320),
+	Vector2(3000, 110), Vector2(6000, 220), Vector2(9000, 320),
+	Vector2(11500, 370), Vector2(13500, 355), Vector2(14500, 320),
 ])
 ## Idle speed, in rpm.
-@export var idle_rpm := 4000.0
+@export var idle_rpm := 3000.0
+## Engine speed held by the slipping clutch when starting with full throttle, in
+## rpm (idle with the throttle closed, in proportion in between).
+@export var launch_rpm := 8000.0
 ## Rev limiter, in rpm.
 @export var redline_rpm := 14500.0
 ## Engine braking torque with the throttle closed, in N·m.

@@ -61,6 +61,9 @@ var _spawn := Transform3D.IDENTITY
 var reset_provider: Callable
 ## Time spent stopped with the brake held, before engaging reverse, in s.
 var _reverse_timer := 0.0
+## The clutch slips: the car is starting, with the engine held at a speed set by
+## the throttle until the wheels catch up.
+var _clutch_slipping := true
 
 
 func _ready() -> void:
@@ -261,7 +264,16 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 			driven.append(w)
 			driven_spin += w.spin
 	driven_spin /= maxi(driven.size(), 1)
-	rpm = maxf(absf(driven_spin * ratio) * 60.0 / TAU, setup.idle_rpm)
+	# Clutch: it slips when the wheels would drag the engine below idle, and
+	# holds the engine at a speed set by the throttle; it locks again once the
+	# wheels reach that speed.
+	var wheel_rpm := absf(driven_spin * ratio) * 60.0 / TAU
+	var clutch_rpm := setup.idle_rpm + throttle * (setup.launch_rpm - setup.idle_rpm)
+	if _clutch_slipping and wheel_rpm >= clutch_rpm:
+		_clutch_slipping = false
+	elif not _clutch_slipping and wheel_rpm < setup.idle_rpm:
+		_clutch_slipping = true
+	rpm = clutch_rpm if _clutch_slipping else wheel_rpm
 	if rpm >= setup.redline_rpm:
 		engine_torque = 0.0
 	elif throttle > 0.0:
@@ -269,7 +281,8 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 	else:
 		engine_torque = -setup.engine_brake if rpm > setup.idle_rpm + 500.0 else 0.0
 	var drive_torque := engine_torque * ratio * setup.efficiency / maxi(driven.size(), 1)
-	var engine_share := setup.engine_inertia * ratio * ratio / maxi(driven.size(), 1)
+	# A slipping clutch decouples the engine's inertia from the wheels.
+	var engine_share := 0.0 if _clutch_slipping else setup.engine_inertia * ratio * ratio / maxi(driven.size(), 1)
 
 	var up := xf.basis.y
 	var com := xf * center_of_mass
