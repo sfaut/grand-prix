@@ -174,9 +174,9 @@ func _average_z(group: Array) -> float:
 ## Automatic gearbox, with reverse engaged by holding the brake at a stop.
 func _update_gearbox(delta: float) -> void:
 	if gear > 0:
-		if absf(speed) < 0.5 and controls.brake > 0.5 and controls.throttle < 0.1:
+		if absf(speed) < physics.stop_speed and controls.brake > physics.pedal_pressed and controls.throttle < physics.pedal_released:
 			_reverse_timer += delta
-			if _reverse_timer > 0.4:
+			if _reverse_timer > physics.reverse_delay:
 				gear = -1
 				_reverse_timer = 0.0
 			return
@@ -193,7 +193,7 @@ func _update_gearbox(delta: float) -> void:
 			_start_shift(gear + 1)
 		elif gear > 1 and road_rpm(gear) < setup.downshift_rpm and road_rpm(gear - 1) < setup.upshift_rpm:
 			_start_shift(gear - 1)
-	elif absf(speed) < 0.5 and controls.throttle > 0.5 and controls.brake < 0.1:
+	elif absf(speed) < physics.stop_speed and controls.throttle > physics.pedal_pressed and controls.brake < physics.pedal_released:
 		gear = 1
 
 

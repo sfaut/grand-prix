@@ -1,7 +1,7 @@
 class_name PhysicsSettings
 extends Resource
 ## General settings of the vehicle physics, shared by every car: suspension
-## limits and numerical details. The values live in
+## limits, gearbox automation and numerical details. The values live in
 ## physics_settings.tres; what each one does, and why it has its value, is in
 ## docs/implementation.md (the editor drops comments from a .tres when it saves
 ## it). The defaults here are neutral on purpose: the editor leaves out of a
@@ -22,6 +22,17 @@ extends Resource
 ## Damper speed limit, in m/s: a real damper saturates, and a ray jumping onto
 ## an obstacle would otherwise read as an enormous speed in a single step.
 @export var max_damper_speed := 0.0
+
+@export_group("Gearbox automation")
+## Speed below which the car counts as stopped, for engaging reverse or first
+## gear, in m/s.
+@export var stop_speed := 0.0
+## Pedal position above which a pedal counts as pressed (0 to 1).
+@export var pedal_pressed := 0.0
+## Pedal position below which a pedal counts as released (0 to 1).
+@export var pedal_released := 0.0
+## How long the brake must be held at a stop before reverse engages, in s.
+@export var reverse_delay := 0.0
 
 @export_group("Collision")
 ## Clearance between the bottom of a wheel and its collision box, in m: more
