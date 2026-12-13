@@ -45,6 +45,10 @@ var _front_z := 0.0
 var _rear_z := 0.0
 ## Where the car goes back on reset.
 var _spawn := Transform3D.IDENTITY
+## Optional placement for a reset: called with the car's position, returns the
+## transform to reset to (a track gives the nearest point of its road). When
+## unset, a reset goes back to the spawn point.
+var reset_provider: Callable
 ## Time spent stopped with the brake held, before engaging reverse, in s.
 var _reverse_timer := 0.0
 
@@ -78,9 +82,21 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 
 
-## Puts the car back on its spawn point, at rest, in first gear.
+## Moves the car to the given transform, at rest, and makes it the spawn point.
+func place(xf: Transform3D) -> void:
+	_spawn = xf
+	_reset_to(xf)
+
+
+## Puts the car back at rest, in first gear: on the road near its position when
+## reset_provider is set, otherwise on its spawn point.
 func reset_to_spawn() -> void:
-	global_transform = _spawn
+	_reset_to(reset_provider.call(global_position) if reset_provider.is_valid() else _spawn)
+
+
+## Puts the car at rest on the given transform, in first gear.
+func _reset_to(xf: Transform3D) -> void:
+	global_transform = xf
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	gear = 1
