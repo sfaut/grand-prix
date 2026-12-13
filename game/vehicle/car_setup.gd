@@ -33,16 +33,25 @@ extends Resource
 @export_group("Tyres")
 ## Peak friction coefficient at nominal load.
 @export var grip := 1.7
-## Loss of friction coefficient per unit of load above nominal (load sensitivity).
-@export var load_sensitivity := 0.08
-## Nominal load of one tyre, in N.
+## Loss of friction coefficient per unit of load above nominal (load sensitivity):
+## a loaded tyre grips less per newton, which is what makes weight transfer count.
+@export var load_sensitivity := 0.1
+## Nominal load of a tyre of reference_width, in N.
 @export var nominal_load := 3000.0
+## Tyre width at which nominal_load applies, in m. A wider tyre spreads its load
+## over a larger contact patch: its nominal load grows with its width, so it
+## loses less grip to load (the wide rear tyres of a single-seater).
+@export var reference_width := 0.3
 ## Slip ratio at peak longitudinal force.
 @export var peak_slip_ratio := 0.10
 ## Tangent of the slip angle at peak lateral force.
 @export var peak_slip_angle := 0.10
-## Shape factor of the force curve: higher drops more past the peak.
-@export var tyre_shape := 1.5
+## Shape factor of the longitudinal force curve: higher drops more past the
+## peak. 1.4 keeps 81 % of the peak force when spinning or locked.
+@export var tyre_shape_longitudinal := 1.4
+## Shape factor of the lateral force curve. 1.25 keeps 92 % of the peak force
+## in a full slide: a sliding tyre still holds the car well sideways.
+@export var tyre_shape_lateral := 1.25
 ## Rolling resistance coefficient: resisting force as a share of the load.
 @export var rolling_resistance := 0.015
 ## Speed below which slips are computed against this floor, in m/s (avoids

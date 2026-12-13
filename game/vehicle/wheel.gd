@@ -16,6 +16,8 @@ var side := 1.0
 var center := Vector3.ZERO
 ## Tyre radius, in m.
 var radius := 0.33
+## Tyre width, in m.
+var width := 0.3
 ## The wheel turns with the steering.
 var steers := false
 ## The engine drives this wheel.

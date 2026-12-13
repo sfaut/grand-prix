@@ -129,11 +129,12 @@ func _build_wheels() -> void:
 		w.side = 1.0 if extras.get("side", "L") == "L" else -1.0
 		w.center = to_local(node.global_position)
 		w.radius = float(extras.get("radius", 0.33))
+		w.width = float(extras.get("width", 0.3))
 		w.steers = bool(extras.get("steer", false))
 		w.driven = bool(extras.get("driven", false))
 		w.front = w.center.z > 0.0
 		wheels.append(w)
-		_add_wheel_box(w, float(extras.get("width", 0.3)))
+		_add_wheel_box(w)
 
 	var fronts := wheels.filter(func(w: Wheel) -> bool: return w.front)
 	var rears := wheels.filter(func(w: Wheel) -> bool: return not w.front)
@@ -154,9 +155,9 @@ func _build_wheels() -> void:
 
 ## Adds a collision box around a wheel, raised off the ground: the suspension
 ## rays carry the car, the box only keeps the wheel out of walls and rails.
-func _add_wheel_box(w: Wheel, width: float) -> void:
+func _add_wheel_box(w: Wheel) -> void:
 	var box := BoxShape3D.new()
-	box.size = Vector3(width, 2.0 * w.radius - WHEEL_BOX_CLEARANCE, 1.8 * w.radius)
+	box.size = Vector3(w.width, 2.0 * w.radius - WHEEL_BOX_CLEARANCE, 1.8 * w.radius)
 	var shape := CollisionShape3D.new()
 	shape.name = "WheelBox_" + w.node.name.trim_prefix("Wheel_")
 	shape.shape = box
@@ -297,8 +298,8 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 
 		# Wheel spin, integrated implicitly: the tyre force reacts so fast to
 		# spin that an explicit step would oscillate.
-		var force := TyreModel.force((w.spin * w.radius - vx) / reference, slip_tan, w.load, setup)
-		var nudged := TyreModel.force(((w.spin + SPIN_EPSILON) * w.radius - vx) / reference, slip_tan, w.load, setup)
+		var force := TyreModel.force((w.spin * w.radius - vx) / reference, slip_tan, w.load, w.width, setup)
+		var nudged := TyreModel.force(((w.spin + SPIN_EPSILON) * w.radius - vx) / reference, slip_tan, w.load, w.width, setup)
 		var stiffness := maxf((nudged.x - force.x) / SPIN_EPSILON, 0.0) * w.radius
 		var effective := wheel_inertia + delta * stiffness
 		var spin := w.spin + delta * (torque - force.x * w.radius) / effective
@@ -306,7 +307,7 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 
 		w.slip_ratio = (w.spin * w.radius - vx) / reference
 		w.slip_angle = atan(slip_tan)
-		w.tyre_force = TyreModel.force(w.slip_ratio, slip_tan, w.load, setup)
+		w.tyre_force = TyreModel.force(w.slip_ratio, slip_tan, w.load, w.width, setup)
 		var total := forward * w.tyre_force.x + lateral * w.tyre_force.y + up * w.load
 		apply_force(total, w.contact_point - xf.origin)
 
