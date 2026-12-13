@@ -58,11 +58,11 @@ const date = (s: string) => s ? new Date(s).toLocaleString(undefined, { dateStyl
 </template>
 
 <style scoped>
-.help { font-size: 14px; color: var(--ink2); margin: 0 0 8px; }
-.list { list-style: none; margin: 8px 0 0; padding: 0; }
-.list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.help { font-size: 0.875rem; color: var(--ink2); margin: 0 0 0.5rem; }
+.list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--line); }
 .list li.active .name { font-weight: 700; }
-.name { flex: 1; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; padding: 10px 2px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.name { flex: 1; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; padding: 0.625rem 2px; cursor: pointer; display: flex; justify-content: space-between; gap: 0.5rem; }
 .name small { color: var(--ink2); }
-textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); }
+textarea { width: 100%; min-height: 20rem; font: 0.75rem/1.4 ui-monospace, Menlo, monospace; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--field); color: var(--ink); }
 </style>

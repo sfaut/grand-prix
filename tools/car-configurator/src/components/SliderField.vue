@@ -17,10 +17,10 @@ function onInput(e: Event) {
 </template>
 
 <style scoped>
-.slider { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 6.2em; align-items: center; gap: 10px; padding: 3px 0; font-size: 14px; }
+.slider { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 6.2em; align-items: center; gap: 0.625rem; padding: 3px 0; font-size: 0.875rem; }
 .name { color: var(--ink2); }
-input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 1.75rem; }
 .val { display: flex; align-items: center; gap: 3px; }
-.val input { width: 100%; font: inherit; font-variant-numeric: tabular-nums; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); text-align: right; }
-small { color: var(--ink2); font-size: 12px; min-width: 1.4em; }
+.val input { width: 100%; font: inherit; font-variant-numeric: tabular-nums; padding: 0.25rem 0.375rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--field); color: var(--ink); text-align: right; }
+small { color: var(--ink2); font-size: 0.75rem; min-width: 1.4em; }
 </style>

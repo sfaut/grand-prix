@@ -77,19 +77,19 @@ const swatch = (c: Record<string, string>) => ['primary', 'secondary', 'accent']
 </template>
 
 <style scoped>
-.palettes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.palette { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.palettes { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.625rem; }
+.palette { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.25rem 0.625rem 0.25rem 0.375rem; border: 1px solid var(--line); border-radius: 62.4375rem; background: var(--field); color: var(--ink); font: inherit; font-size: 0.875rem; cursor: pointer; }
 .palette:hover { border-color: var(--ink2); }
 .palette.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-h3 { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 8px 0 6px; }
+h3 { font-size: 0.8125rem; font-weight: 600; color: var(--ink2); margin: 0.5rem 0 0.375rem; }
 .custom { padding: 0; border: 0; gap: 0; }
 .swatch { display: inline-flex; }
-.swatch i { width: 14px; height: 28px; display: block; }
-.swatch i:first-child { border-radius: 14px 0 0 14px; }
-.swatch i:last-child { border-radius: 0 14px 14px 0; box-shadow: inset -1px 0 0 #0002; }
-.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
-.color { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.color input { width: 44px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
-.zone { display: grid; grid-template-columns: 18px minmax(0, 1fr) 11em; align-items: center; gap: 10px; padding: 3px 0; font-size: 14px; }
-.dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
+.swatch i { width: 0.875rem; height: 1.75rem; display: block; }
+.swatch i:first-child { border-radius: 0.875rem 0 0 0.875rem; }
+.swatch i:last-child { border-radius: 0 0.875rem 0.875rem 0; box-shadow: inset -1px 0 0 #0002; }
+.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr)); gap: 0.375rem 0.75rem; }
+.color { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.color input { width: 2.75rem; height: 2.125rem; padding: 0; border: 1px solid var(--line); border-radius: 0.375rem; background: none; }
+.zone { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr) 11em; align-items: center; gap: 0.625rem; padding: 3px 0; font-size: 0.875rem; }
+.dot { width: 1.125rem; height: 1.125rem; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
 </style>

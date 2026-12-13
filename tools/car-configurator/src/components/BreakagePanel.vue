@@ -30,12 +30,12 @@ function reset() { p.value.breakage = structuredClone(DEFAULT_BREAKAGE) }
 </template>
 
 <style scoped>
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th { text-align: left; font-weight: 600; color: var(--ink2); padding: 6px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; }
+th { text-align: left; font-weight: 600; color: var(--ink2); padding: 0.375rem 0.25rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 3px 0.25rem; border-bottom: 1px solid var(--line); }
 td:first-child { min-width: 8.5em; }
 tr.active td { background: var(--accent-soft); }
-td input[type=number] { width: 3.9em; font: inherit; padding: 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--field); color: var(--ink); }
-td input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
-.help { font-size: 14px; color: var(--ink2); margin: 0 0 10px; }
+td input[type=number] { width: 3.9em; font: inherit; padding: 0.25rem; border: 1px solid var(--line); border-radius: 0.3125rem; background: var(--field); color: var(--ink); }
+td input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--accent); }
+.help { font-size: 0.875rem; color: var(--ink2); margin: 0 0 0.625rem; }
 </style>
