@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Race overlay: lap times in the top right corner, the minimap in the bottom
+## Race overlay: lap times in the top right corner, the dashboard (rev
+## counter, gear, speed) in the bottom left one, the minimap in the bottom
 ## right one, and two warning lights at the top center: SPIN while a driven
 ## wheel spins, LOCK while a wheel locks.
 
@@ -50,6 +51,17 @@ func _ready() -> void:
 	_minimap.offset_right = -margin
 	_minimap.offset_bottom = -margin
 	add_child(_minimap)
+
+	var dashboard := Dashboard.new()
+	dashboard.car = car
+	dashboard.settings = settings
+	var diameter := 2.0 * settings.dash_radius
+	dashboard.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	dashboard.offset_left = margin
+	dashboard.offset_top = -diameter - margin
+	dashboard.offset_right = margin + diameter
+	dashboard.offset_bottom = -margin
+	add_child(dashboard)
 
 	var lights := PanelContainer.new()
 	lights.set_anchors_preset(Control.PRESET_CENTER_TOP)

@@ -1,7 +1,7 @@
 class_name HudSettings
 extends Resource
-## Settings of the overlays: race overlay (lap times, warning lights, minimap) and
-## telemetry.
+## Settings of the overlays: race overlay (lap times, warning lights, dashboard,
+## minimap) and telemetry.
 ##
 ## The values live in settings/hud.tres; docs/implementation.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
@@ -42,7 +42,7 @@ extends Resource
 @export var light_lock := Color(0, 0, 0, 0)
 
 @export_group("Minimap")
-## Size of the minimap, in px.
+## Size of the minimap, in px (its diameter in rotating mode is the smaller side).
 @export var minimap_size := Vector2.ZERO
 ## Mode at start: rotating (centered on the car, heading up) instead of fixed.
 @export var minimap_rotating := false
@@ -57,11 +57,13 @@ extends Resource
 @export var minimap_point_step := 0.0
 ## Width of the drawn road, in px.
 @export var minimap_road_width := 0.0
-## Width of the outline on each side of a raised stretch, in px.
+## Width of the outline on each side of the road, in px: it keeps the road
+## readable over any background, and sets the raised stretches off the road
+## beneath.
 @export var minimap_outline_width := 0.0
 ## Color of the road.
 @export var minimap_road_color := Color(0, 0, 0, 0)
-## Outline of the raised road.
+## Color of the road outline.
 @export var minimap_outline_color := Color(0, 0, 0, 0)
 ## Color of the car marker and of the start line.
 @export var minimap_car_color := Color(0, 0, 0, 0)
@@ -73,6 +75,60 @@ extends Resource
 @export var minimap_start_length := 0.0
 ## Width of the start line tick, in px.
 @export var minimap_start_width := 0.0
+
+@export_group("Dashboard")
+## Radius of the rev counter dial, in px.
+@export var dash_radius := 0.0
+## Needle angle at 0 rpm and at dash_max_rpm, in degrees clockwise from
+## straight up.
+@export var dash_min_angle := 0.0
+@export var dash_max_angle := 0.0
+## Top of the rev counter scale, in rpm.
+@export var dash_max_rpm := 0.0
+## Numbered graduation step, in rpm (the numbers are in thousands of rpm).
+@export var dash_major_step := 0.0
+## Intervals between two numbered graduations (2: one small tick in between).
+@export var dash_minor_divisions := 0
+## Color of the dial face.
+@export var dash_face_color := Color(0, 0, 0, 0)
+## Color of the dial rim, graduations and numbers.
+@export var dash_scale_color := Color(0, 0, 0, 0)
+## Width of the dial rim, in px.
+@export var dash_rim_width := 0.0
+## Length and width of the numbered graduations, in px.
+@export var dash_major_tick_length := 0.0
+@export var dash_major_tick_width := 0.0
+## Length and width of the small graduations, in px.
+@export var dash_minor_tick_length := 0.0
+@export var dash_minor_tick_width := 0.0
+## Color and width of the band from the car's rev limiter (redline_rpm) to the
+## top of the scale, in px.
+@export var dash_redline_color := Color(0, 0, 0, 0)
+@export var dash_redline_width := 0.0
+## Distance from the rim to the center of the numbers, in px.
+@export var dash_label_inset := 0.0
+## Text size of the numbers and of the "×1000 rpm" caption, in px.
+@export var dash_label_font_size := 0
+## Height of the caption above the center, as a share of the radius.
+@export var dash_caption_offset := 0.0
+## Color and width of the needle, in px.
+@export var dash_needle_color := Color(0, 0, 0, 0)
+@export var dash_needle_width := 0.0
+## Where the needle starts and ends, as shares of the radius from the center
+## (it leaves the center free for the gear).
+@export var dash_needle_inner := 0.0
+@export var dash_needle_outer := 0.0
+## Text size of the gear, in px.
+@export var dash_gear_font_size := 0
+## Text size of the speed and of its unit, in px.
+@export var dash_speed_font_size := 0
+@export var dash_unit_font_size := 0
+## Height of the speed below the center, as a share of the radius.
+@export var dash_speed_offset := 0.0
+## Distance from the speed down to its unit, in px.
+@export var dash_unit_gap := 0.0
+## Weight of the gear and speed text (400 regular, 700 bold).
+@export var dash_font_weight := 0
 
 @export_group("Telemetry")
 ## Text size of the telemetry, in px.
@@ -90,8 +146,9 @@ func panel_style() -> StyleBoxFlat:
 	return style
 
 
-## Builds the font of the overlay text.
-func font() -> SystemFont:
+## Builds the font of the overlay text, of the given weight (400 regular, 700 bold).
+func font(weight := 400) -> SystemFont:
 	var system_font := SystemFont.new()
 	system_font.font_names = font_names
+	system_font.font_weight = weight
 	return system_font
