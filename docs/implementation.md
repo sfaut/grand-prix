@@ -150,6 +150,17 @@ Tuning tips:
 - **Brakes lock**: lower the brake torques, or move the balance towards the axle that doesn't lock.
 - **Car bounces**: raise `damping_ratio`. **Car bottoms out**: raise the springs.
 
+## Wheelspin cues
+
+A slide is shown and heard, so the driver knows the tyres have let go. Both nodes are children of the car scene (`car.tscn`) and read the car's state each frame. Every car gets them.
+
+- **Engine sound** (`vehicle/engine_sound.gd`, `EngineSound`, an `AudioStreamPlayer3D` behind the driver): synthesized live through an `AudioStreamGenerator` at 22 050 Hz. The tone is the V10's firing frequency, `rpm / 60 × 5` (1 000 Hz at 12 000 rpm), with harmonics 2 to 4 (amplitudes 0.6, 0.35, 0.2) and a half-order component (0.25). The volume goes from 0.18 with the throttle closed to 0.45 fully open, and drops on overrun. The tone follows the rpm with a 1/30 s lag and the volume the throttle with a 1/12 s lag. Wheelspin sends the rpm, and the tone, to the limiter.
+- **Tyre smoke** (`vehicle/tyre_effects.gd`, `TyreEffects`): one `CPUParticles3D` per wheel at its contact point, puffing while `Wheel.slip_speed` (the contact patch's sliding speed: wheelspin, lock and sideways slide together, `|(ω·r − v_x, v_y)|`) exceeds 3 m/s. The puffs are soft gray billboards (48 per wheel, 1.6 s lifetime) that rise, grow and fade, in world coordinates so they trail behind.
+- **Tyre squeal** (same node): white noise through a state-variable band-pass filter (resonance 12). Its volume grows from 0 at 1.5 m/s of sliding to 0.35 at 10 m/s on the fastest sliding wheel, and its pitch from 700 to 1 100 Hz.
+- **Warning lights** (race overlay): SPIN while a driven wheel's slip ratio exceeds 1.5 × `peak_slip_ratio`, LOCK while a wheel's is below the opposite.
+
+A `--write-movie` render with a .png path also writes the sound as a .wav, which is how the sound is checked without listening. A flat-out start rose from about 250 Hz at idle to about 1 000 Hz while the wheels spun.
+
 ## Controls and drivers
 
 - `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions in code, so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap` (keys and buttons in the README).
@@ -207,7 +218,7 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 
 ## Race overlay
 
-`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps) and the minimap in the bottom right one (300 × 260 px).
+`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), and the minimap in the bottom right corner (300 × 260 px).
 
 `ui/minimap.gd` (`Minimap`, a `Control` that draws itself):
 
