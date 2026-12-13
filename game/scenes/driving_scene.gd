@@ -1,6 +1,7 @@
 extends Node3D
 ## Driving scene: the car, a camera, the telemetry overlay and, when the scene
-## has a child named "Track", the circuit the car starts on.
+## has a child named "Track", the circuit the car starts on, with a lap timer
+## and the race overlay (lap times, minimap).
 ##
 ## User arguments (after "--" on the Godot command line):
 ## - "--autotest": a scripted driver takes over, runs its checks and quits
@@ -32,6 +33,15 @@ func _ready() -> void:
 				spawn = arg.get_slice("=", 1).to_float()
 		_car.place(track.spawn_transform(spawn))
 		_car.reset_provider = track.spawn_near
+		var timer := LapTimer.new()
+		timer.car = _car
+		timer.track = track
+		add_child(timer)
+		var hud := Hud.new()
+		hud.car = _car
+		hud.track = track
+		hud.lap_timer = timer
+		add_child(hud)
 	var driver: Node
 	if track and "--driver=ai" in args:
 		var ai := TrackDriver.new()

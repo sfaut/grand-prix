@@ -14,6 +14,7 @@ const BINDINGS := {
 	&"reset_car": {"keys": [KEY_R], "buttons": [JOY_BUTTON_START]},
 	&"switch_camera": {"keys": [KEY_C], "buttons": [JOY_BUTTON_Y]},
 	&"toggle_telemetry": {"keys": [KEY_F3, KEY_T], "buttons": [JOY_BUTTON_BACK]},
+	&"toggle_minimap": {"keys": [KEY_M], "buttons": [JOY_BUTTON_DPAD_UP]},
 }
 
 
