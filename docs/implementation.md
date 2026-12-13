@@ -202,7 +202,24 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 
 - **Chase**: behind and above the car (`chase_offset`, 6 m back, 1.5 m up). Only the heading is smoothed (`chase_stiffness`), so the camera keeps its distance at any speed and swings behind the car in a turn; it ignores roll and pitch so the horizon stays level.
 - **Cockpit**: the eye is at the model's `Driver` node plus `eye_offset` (12.5 cm up, 6 cm forward: inside the helmet at visor height), looking forward with a `cockpit_tilt` of 3° down. The driver node is hidden in this view. Without a driver node, `cockpit_offset` gives the eye position in the car's frame.
-- **Field of view**: `base_fov` (60°) plus up to `speed_fov` (12°) at 300 km/h, for the sense of speed.
+- **Field of view**: `base_fov` (60°) plus up to `speed_fov` (12°) at `speed_fov_speed` (300 km/h), for the sense of speed.
+
+### Camera settings
+
+`settings/camera.tres` (`CameraSettings`, declared in `camera/camera_settings.gd`), loaded by `CarCamera.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Chase | `chase_offset` | (0, 1.5, -6) m | Position of the chase camera relative to the car, in its smoothed heading frame (front is +Z). |
+|  | `chase_stiffness` | 4 1/s | How fast the chase camera swings behind the car when it turns (higher is stiffer). |
+|  | `chase_look_ahead` | 3 m | Distance ahead of the car that the chase camera looks at. |
+|  | `chase_look_height` | 0.6 m | Height above the car origin that the chase camera looks at. |
+| Cockpit | `eye_offset` | (0, 0.125, 0.06) m | Eye position relative to the driver node of the car model (its origin sits at the base of the helmet), in the car's frame. |
+|  | `cockpit_offset` | (0, 0.68, 0.1) m | Eye position used when the model has no driver node, in the car's frame. |
+|  | `cockpit_tilt` | 3 degrees | Downward tilt of the gaze in the cockpit view. |
+| Field of view | `base_fov` | 60 degrees | Field of view at rest. |
+|  | `speed_fov` | 12 degrees | Extra field of view at speed_fov_speed, for the sense of speed. |
+|  | `speed_fov_speed` | 300 km/h | Speed at which the extra field of view is reached. |
 
 ## Telemetry
 

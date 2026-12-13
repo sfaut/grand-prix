@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CameraSettings" format=3]
+
+[ext_resource type="Script" path="res://camera/camera_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+chase_offset = Vector3(0.0, 1.5, -6.0)
+chase_stiffness = 4.0
+chase_look_ahead = 3.0
+chase_look_height = 0.6
+eye_offset = Vector3(0.0, 0.125, 0.06)
+cockpit_offset = Vector3(0.0, 0.68, 0.1)
+cockpit_tilt = 3.0
+base_fov = 60.0
+speed_fov = 12.0
+speed_fov_speed = 300.0
