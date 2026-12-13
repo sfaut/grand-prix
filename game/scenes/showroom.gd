@@ -21,6 +21,11 @@ var _angle := 0.8
 
 
 func _ready() -> void:
+	# A fixed view can be asked from the command line: godot --path game -- --angle=90
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--angle="):
+			_angle = deg_to_rad(arg.trim_prefix("--angle=").to_float())
+			orbit_speed = 0.0
 	_print_hierarchy(_car, 0)
 
 
