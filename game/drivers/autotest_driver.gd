@@ -5,14 +5,21 @@ extends Node
 ## Run headless on the flat test ground with:
 ## godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --autotest
 ## Add "--trace" to print the telemetry every second.
-## Phases: settle at rest, full throttle in a straight line (lifting when the
-## rear wheels spin, as a driver would), full braking, rest, then a steady
-## circle at 90 km/h. The report gives acceleration times, top speed, braking
+## Phases: settle at rest, full throttle in a straight line, full braking,
+## rest, then a steady circle at 90 km/h. Like a driver, it doses the pedals:
+## it eases off when the driven wheels spin or a wheel locks, and presses
+## again once they grip. The report gives acceleration times, top speed, braking
 ## distance, lateral grip and whether the car stays still at rest; the
 ## process exits with code 1 when a check fails.
 
-## Driven-wheel slip ratio above which the driver lifts.
+## Slip ratio beyond which the driver eases off a pedal (spin or lock).
 const TRACTION_SLIP := 0.12
+## How fast the driver eases off a pedal, in full travel per second.
+const PEDAL_RELEASE_RATE := 6.0
+## How fast the driver presses a pedal again, in full travel per second.
+const PEDAL_PRESS_RATE := 3.0
+## Lowest pedal position the driver eases off to.
+const PEDAL_MIN := 0.2
 ## Target speed of the circle phase, in km/h.
 const CIRCLE_SPEED := 90.0
 ## Steering held during the circle phase (-1 to 1).
@@ -39,6 +46,8 @@ var _lateral := PackedFloat32Array()
 var _max_sideslip := 0.0
 ## Largest speed seen during the rest phase, in m/s.
 var _rest_drift := 0.0
+## Current pedal position, dosed against wheelspin or lock (0 to 1).
+var _pedal := 1.0
 ## A NaN or an infinite value appeared.
 var _broken := false
 ## Print the telemetry every second ("--trace" user argument).
@@ -71,7 +80,7 @@ func _physics_process(delta: float) -> void:
 				_results["rest_height_m"] = car.global_position.y
 				_next("accelerate")
 		"accelerate":
-			c.throttle = 0.6 if _driven_slip() > TRACTION_SLIP else 1.0
+			c.throttle = _dose(_driven_slip() > TRACTION_SLIP, delta)
 			if kmh >= 100.0 and not _results.has("0_100_s"):
 				_results["0_100_s"] = t
 			if kmh >= 200.0 and not _results.has("0_200_s"):
@@ -84,7 +93,7 @@ func _physics_process(delta: float) -> void:
 				_next("brake")
 		"brake":
 			c.throttle = 0.0
-			c.brake = 1.0
+			c.brake = _dose(_locked_slip() < -TRACTION_SLIP, delta)
 			if car.speed < 0.05:
 				_results["braking_from_kmh"] = _brake_speed
 				_results["braking_distance_m"] = car.global_position.distance_to(_brake_start)
@@ -128,9 +137,28 @@ func _driven_slip() -> float:
 	return slip
 
 
+## Lowest slip ratio among all wheels (most negative: the wheel nearest to lock).
+func _locked_slip() -> float:
+	var slip := 0.0
+	for w in car.wheels:
+		slip = minf(slip, w.slip_ratio)
+	return slip
+
+
+## Moves the dosed pedal: eases off while [param slipping], presses again
+## otherwise. Returns the new position.
+func _dose(slipping: bool, delta: float) -> float:
+	if slipping:
+		_pedal = maxf(_pedal - PEDAL_RELEASE_RATE * delta, PEDAL_MIN)
+	else:
+		_pedal = minf(_pedal + PEDAL_PRESS_RATE * delta, 1.0)
+	return _pedal
+
+
 ## Starts phase [param name].
 func _next(name: String) -> void:
 	_phase = name
+	_pedal = 1.0
 	_phase_start = _time
 
 
