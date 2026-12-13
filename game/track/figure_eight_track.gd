@@ -25,9 +25,13 @@ extends Node3D
 ## Thickness of the road deck, in m.
 @export var deck_thickness := 0.6
 ## Guard rails line the road where it is higher than this above the grass, in m.
-@export var rail_min_height := 0.25
+@export var rail_min_height := 0.1
 ## Height of the guard rails, in m.
 @export var rail_height := 0.9
+## Thickness of the guard rails, in m.
+@export var rail_thickness := 0.2
+## Friction of the guard rails: low, so a car touching one scrapes along it.
+@export var rail_friction := 0.1
 ## Pillars hold the bridge where it is higher than this, in m.
 @export var pillar_min_height := 1.5
 ## Distance between pillars, in m.
@@ -52,6 +56,7 @@ func _ready() -> void:
 	_build_centerline()
 	_build_ground()
 	_build_road()
+	_build_rails()
 	_build_pillars()
 	print("Figure-eight track: %.0f m, bridge %.1f m high at %.0f m" % [length, bridge_height, bridge_s])
 
@@ -155,15 +160,14 @@ func _build_ground() -> void:
 	add_child(body)
 
 
-## Road deck (surface, sides, underside) and guard rails, with a collision
-## shape built from the same triangles.
+## Road deck (surface, sides, underside), with a collision shape built from
+## the same triangles, and guard rails.
 func _build_road() -> void:
 	var count := _points.size()
 	var half := road_width * 0.5 + shoulder_width
 	var top := SurfaceTool.new()
 	var sides := SurfaceTool.new()
-	var rails := SurfaceTool.new()
-	for st in [top, sides, rails]:
+	for st in [top, sides]:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in count:
 		var j := (i + 1) % count
@@ -189,28 +193,13 @@ func _build_road() -> void:
 			_quad(sides, [e0, e0 + down, e1, e1 + down], [l0 * side, l0 * side, l1 * side, l1 * side], [])
 		_quad(sides, [c0 + l0 * half + down, c0 - l0 * half + down, c1 + l1 * half + down, c1 - l1 * half + down],
 				[-n0, -n0, -n1, -n1], [])
-		# Guard rails: a thin wall on each edge of a raised road.
-		if minf(c0.y, c1.y) > rail_min_height:
-			var up := Vector3.UP * rail_height
-			for side in [1.0, -1.0]:
-				for offset in [-0.1, 0.1]:
-					var e0: Vector3 = c0 + l0 * (half - 0.15 + offset) * side
-					var e1: Vector3 = c1 + l1 * (half - 0.15 + offset) * side
-					var n: Vector3 = l0 * side * signf(offset)
-					_quad(rails, [e0, e0 + up, e1, e1 + up], [n, n, n, n], [])
-				var i0: Vector3 = c0 + l0 * (half - 0.25) * side + up
-				var o0: Vector3 = c0 + l0 * (half - 0.05) * side + up
-				var i1: Vector3 = c1 + l1 * (half - 0.25) * side + up
-				var o1: Vector3 = c1 + l1 * (half - 0.05) * side + up
-				_quad(rails, [i0, o0, i1, o1], [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [])
 	var road_material := ShaderMaterial.new()
 	road_material.shader = preload("res://shaders/road.gdshader")
 	road_material.set_shader_parameter(&"road_half_width", road_width * 0.5)
 	top.set_material(road_material)
 	sides.set_material(_plain_material(Color(0.6, 0.6, 0.58)))
-	rails.set_material(_plain_material(Color(0.78, 0.79, 0.8)))
 	var mesh := ArrayMesh.new()
-	for st in [top, sides, rails]:
+	for st in [top, sides]:
 		st.commit(mesh)
 	var body := StaticBody3D.new()
 	body.name = "Road"
@@ -222,6 +211,56 @@ func _build_road() -> void:
 	trimesh.backface_collision = true
 	shape.shape = trimesh
 	body.add_child(shape)
+	add_child(body)
+
+
+## Guard rails on both edges of the raised road: one box per centerline
+## segment. Boxes are convex, so a car pressing on a rail is pushed back
+## sideways; thin triangle walls let the car sink into them, and the contact
+## with their top face then threw it into the air.
+func _build_rails() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Rails"
+	body.physics_material_override = PhysicsMaterial.new()
+	body.physics_material_override.friction = rail_friction
+	var box := BoxMesh.new()
+	box.material = _plain_material(Color(0.78, 0.79, 0.8))
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = box
+	var transforms: Array[Transform3D] = []
+	var offset := road_width * 0.5 + shoulder_width - rail_thickness * 0.5
+	var count := _points.size()
+	for i in count:
+		var c0 := _points[i]
+		var c1 := _points[(i + 1) % count]
+		if minf(c0.y, c1.y) <= rail_min_height:
+			continue
+		var l0 := Vector3.UP.cross(tangent_at(i * _step)).normalized()
+		var l1 := Vector3.UP.cross(tangent_at((i + 1) * _step)).normalized()
+		for side in [1.0, -1.0]:
+			var e0: Vector3 = c0 + l0 * offset * side
+			var e1: Vector3 = c1 + l1 * offset * side
+			var z := (e1 - e0).normalized()
+			var x := Vector3.UP.cross(z).normalized()
+			var y := z.cross(x)
+			# Scaled unit box, sunk 0.1 m into the deck and overlapping the
+			# next one by 0.1 m so there is no seam to catch on.
+			var size := Vector3(rail_thickness, rail_height + 0.1, e0.distance_to(e1) + 0.1)
+			var center := (e0 + e1) * 0.5 + y * (rail_height - 0.1) * 0.5
+			var shape := CollisionShape3D.new()
+			var collider := BoxShape3D.new()
+			collider.size = size
+			shape.shape = collider
+			shape.transform = Transform3D(Basis(x, y, z), center)
+			body.add_child(shape)
+			transforms.append(Transform3D(Basis(x * size.x, y * size.y, z * size.z), center))
+	multimesh.instance_count = transforms.size()
+	for k in transforms.size():
+		multimesh.set_instance_transform(k, transforms[k])
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = multimesh
+	body.add_child(instance)
 	add_child(body)
 
 
