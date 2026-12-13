@@ -1,0 +1,11 @@
+# Fins de ligne normalisées en LF dans le dépôt, quel que soit le système.
+* text=auto eol=lf
+
+# Modèles 3D et textures : fichiers binaires, jamais de conversion ni de diff texte.
+*.glb binary
+*.gltf text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ktx2 binary
