@@ -12,10 +12,20 @@ Values meant to be tuned are kept in data files, one per subject; this document 
 | --- | --- | --- |
 | `settings/cars/<car>.tres` (`CarSetup`) | One per car, for the teams: mass, suspension, tyres, engine, gearbox, brakes, aero | [Tuning values](#tuning-values) |
 | `settings/physics.tres` (`PhysicsSettings`) | Shared by every car: suspension limits, gearbox automation, numerics | [General physics settings](#general-physics-settings) |
+| `settings/sounds/v10.tres` (`EngineSoundSettings`) | Character of an engine sound, one file per engine type | [Engine sound settings](#engine-sound-settings) |
+| `settings/tyre_effects.tres` (`TyreEffectsSettings`) | Tyre smoke and squeal | [Tyre effects settings](#tyre-effects-settings) |
+| `settings/player_driver.tres` (`PlayerDriverSettings`) | Keyboard and gamepad steering | [Player driver settings](#player-driver-settings) |
+| `settings/ai_driver.tres` (`TrackDriverSettings`) | Skill of the computer driver; a weaker driver deviates from these values | [Computer driver settings](#computer-driver-settings) |
+| `settings/camera.tres` (`CameraSettings`) | Chase and cockpit views, field of view | [Camera settings](#camera-settings) |
+| `settings/hud.tres` (`HudSettings`) | Race overlay, minimap and telemetry: colors, sizes, fonts | [Overlay settings](#overlay-settings) |
+| `settings/race.tres` (`RaceSettings`) | Start position and lap counting | [Race settings](#race-settings) |
+| `settings/tracks/figure_eight.tres` (`FigureEightSettings`) | Shape and look of the figure-eight circuit | [Circuit settings](#circuit-settings) |
+| `settings/showroom.tres` (`ShowroomSettings`) | Showroom camera orbit | [Showroom settings](#showroom-settings) |
+| `settings/autotest.tres` (`AutotestSettings`) | Autotest phases and check thresholds | [Autotest settings](#autotest-settings) |
 
-`car.tscn` points the car at its setup file (`Car.setup`); a car without one stops at startup.
+`car.tscn` points the car at its setup file (`Car.setup`); a car without one stops at startup. Every other script loads its file through an exported `settings` variable (`race` in the driving scene), preloaded by default: a scene or a script can point a node at another file, for instance a second engine sound or a weaker computer driver, without touching the code.
 
-Still in the code, as constants or exported variables of their script, each documented in its section: the camera, the player, autotest and computer drivers, the circuit, the lap timer, the overlay and minimap, the engine sound and the tyre effects. They move to data files as they come up for tuning.
+What stays in the code: unit conversions (3.6 between m/s and km/h, 9.8 m/s² for g), the shapes of the formulas themselves, the input bindings (`drivers/input_setup.gd`, see [Controls and drivers](#controls-and-drivers)), and the defaults of the shader uniforms in `shaders/*.gdshader` (road markings and ground grid), which the scripts override where a setting exists.
 
 ## Conventions
 
