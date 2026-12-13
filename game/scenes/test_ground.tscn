@@ -1,0 +1,56 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/test_ground.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+[ext_resource type="Script" path="res://camera/car_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://ui/telemetry.gd" id="4_telemetry"]
+[ext_resource type="Shader" path="res://shaders/grid_ground.gdshader" id="5_grid"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.79, 0.83, 0.87, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.6, 0.62, 1)
+ambient_light_energy = 0.27
+
+[sub_resource type="ShaderMaterial" id="Material_grid"]
+shader = ExtResource("5_grid")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("Material_grid")
+size = Vector2(6000, 6000)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(6000, 1, 6000)
+
+[node name="TestGround" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.6, -0.651, 0.465, 0, 0.581, 0.814, -0.8, -0.488, 0.349, 4, 7, 3)
+light_energy = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape_ground")
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.5, -6)
+current = true
+script = ExtResource("3_camera")
+
+[node name="Telemetry" type="CanvasLayer" parent="."]
+script = ExtResource("4_telemetry")
