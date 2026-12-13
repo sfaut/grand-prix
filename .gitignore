@@ -32,3 +32,6 @@ Thumbs.db
 # Secrets
 .env
 .env.*
+
+# Rendus générés par le configurateur (npm run rendus)
+tools/car-configurator/rendus/
