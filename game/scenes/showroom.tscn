@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/cars/prototype-01.glb" id="1_car"]
 [ext_resource type="Script" path="res://scenes/showroom.gd" id="2_script"]
@@ -7,10 +7,15 @@
 background_mode = 1
 background_color = Color(0.79, 0.83, 0.87, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.87, 0.91, 0.95, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.58, 0.6, 0.62, 1)
+ambient_light_energy = 0.27
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.663, 0.678, 0.702, 1)
+roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("Material_ground")
 size = Vector2(60, 60)
 
 [node name="Showroom" type="Node3D"]
@@ -20,8 +25,8 @@ script = ExtResource("2_script")
 environment = SubResource("Environment_sky")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.8, -0.36, 0.48, 0, 0.8, 0.6, -0.6, -0.48, 0.64, 0, 7, 0)
-light_energy = 1.4
+transform = Transform3D(0.6, -0.651, 0.465, 0, 0.581, 0.814, -0.8, -0.488, 0.349, 4, 7, 3)
+light_energy = 0.5
 shadow_enabled = true
 
 [node name="Ground" type="MeshInstance3D" parent="."]
