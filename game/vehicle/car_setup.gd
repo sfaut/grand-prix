@@ -89,10 +89,15 @@ extends Resource
 @export var final_drive := 5.4
 ## Drivetrain efficiency (0 to 1).
 @export var efficiency := 0.9
-## Automatic gearbox: shift up above this speed, in rpm.
+## Automatic gearbox: shift up when the road speed would put the engine above
+## this speed in the current gear, in rpm (see Car._update_gearbox).
 @export var upshift_rpm := 13800.0
-## Automatic gearbox: shift down below this speed, in rpm.
+## Automatic gearbox: shift down when the road speed would put the engine below
+## this speed in the current gear, in rpm.
 @export var downshift_rpm := 7500.0
+## Duration of a gear change, in s: the drive is cut meanwhile, as on a
+## sequential racing gearbox.
+@export var shift_time := 0.06
 
 @export_group("Wheels and brakes")
 ## Front wheel inertia (wheel, tyre, brake), in kg·m².

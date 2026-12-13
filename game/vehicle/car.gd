@@ -46,6 +46,12 @@ var _reverse_timer := 0.0
 ## The clutch slips: the car is starting, with the engine held at a speed set by
 ## the throttle until the wheels catch up.
 var _clutch_slipping := true
+## Time left in the gear change under way, in s (0 when not shifting).
+var _shift_timer := 0.0
+## Gear being engaged by the change under way.
+var _next_gear := 1
+## Average radius of the driven wheels, in m.
+var _driven_radius := 0.33
 
 
 func _ready() -> void:
@@ -95,6 +101,7 @@ func _reset_to(xf: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	gear = 1
+	_shift_timer = 0.0
 	for w in wheels:
 		w.spin = 0.0
 
@@ -125,6 +132,11 @@ func _build_wheels() -> void:
 	var rears := wheels.filter(func(w: Wheel) -> bool: return not w.front)
 	_front_z = _average_z(fronts)
 	_rear_z = _average_z(rears)
+	var driven_wheels := wheels.filter(func(w: Wheel) -> bool: return w.driven)
+	if not driven_wheels.is_empty():
+		_driven_radius = 0.0
+		for w: Wheel in driven_wheels:
+			_driven_radius += w.radius / driven_wheels.size()
 	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	for w in wheels:
 		var share := setup.front_weight / fronts.size() if w.front else (1.0 - setup.front_weight) / rears.size()
@@ -168,12 +180,37 @@ func _update_gearbox(delta: float) -> void:
 				_reverse_timer = 0.0
 			return
 		_reverse_timer = 0.0
-		if rpm > setup.upshift_rpm and gear < setup.gear_ratios.size():
-			gear += 1
-		elif gear > 1 and rpm < setup.downshift_rpm:
-			gear -= 1
+		if _shift_timer > 0.0:
+			_shift_timer -= delta
+			if _shift_timer <= 0.0:
+				gear = _next_gear
+			return
+		# Decisions use the road speed, as a driver would: spinning wheels raise
+		# the engine speed without the car going faster, and shifting up on them
+		# would leave the car in a gear far too long for its speed.
+		if gear < setup.gear_ratios.size() and road_rpm(gear) > setup.upshift_rpm:
+			_start_shift(gear + 1)
+		elif gear > 1 and road_rpm(gear) < setup.downshift_rpm and road_rpm(gear - 1) < setup.upshift_rpm:
+			_start_shift(gear - 1)
 	elif absf(speed) < 0.5 and controls.throttle > 0.5 and controls.brake < 0.1:
 		gear = 1
+
+
+## Engine speed that the car's road speed gives in forward gear [param g] when
+## the driven wheels grip, in rpm.
+func road_rpm(g: int) -> float:
+	return absf(speed) / _driven_radius * setup.gear_ratios[g - 1] * setup.final_drive * 60.0 / TAU
+
+
+## Starts a change to gear [param g]: it engages after shift_time.
+func _start_shift(g: int) -> void:
+	_next_gear = g
+	_shift_timer = setup.shift_time
+
+
+## A gear change is under way (the drive is cut).
+func is_shifting() -> bool:
+	return _shift_timer > 0.0
 
 
 ## Overall ratio from engine to wheels, negative in reverse.
@@ -262,6 +299,8 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 		engine_torque = throttle * setup.torque_at(rpm)
 	else:
 		engine_torque = -setup.engine_brake if rpm > setup.idle_rpm + 500.0 else 0.0
+	if is_shifting():
+		engine_torque = 0.0
 	var drive_torque := engine_torque * ratio * setup.efficiency / maxi(driven.size(), 1)
 	# A slipping clutch decouples the engine's inertia from the wheels.
 	var engine_share := 0.0 if _clutch_slipping else setup.engine_inertia * ratio * ratio / maxi(driven.size(), 1)
