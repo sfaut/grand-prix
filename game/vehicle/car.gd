@@ -9,28 +9,10 @@ extends RigidBody3D
 ## extras (parts of type "wheel"), so any car exported by the configurator,
 ## six-wheelers included, drives without code changes.
 
-## Distance from the suspension anchor to the wheel center at static ride
-## height, in m. The anchor sits above the wheel, inside the body.
-const ANCHOR_HEIGHT := 0.25
-## Upward wheel travel from static ride height before the bump stop, in m.
-const BUMP_TRAVEL := 0.05
-## Bump stop stiffness, as a multiple of the spring rate.
-const BUMP_STIFFNESS := 10.0
-## Largest upward wheel travel from static ride height, bump stop included, in m.
-## A ray that finds the ground higher (a wheel over a kerb or a rail) is
-## clamped here: anything higher is for the body and wheel collision shapes.
-const MAX_TRAVEL := 0.08
-## Damper speed limit, in m/s: a real damper saturates, and a ray jumping onto
-## an obstacle would otherwise read as an enormous speed in a single step.
-const MAX_DAMPER_SPEED := 2.0
-## Clearance between the bottom of a wheel and its collision box, in m: more
-## than MAX_TRAVEL, so the boxes never touch flat ground.
-const WHEEL_BOX_CLEARANCE := 0.15
-## Step used to estimate how fast the tyre force changes with wheel spin, in rad/s.
-const SPIN_EPSILON := 0.05
-
 ## Physical parameters of the car.
 @export var setup: CarSetup = CarSetup.new()
+## General settings of the vehicle physics, shared by every car.
+@export var physics: PhysicsSettings = preload("res://vehicle/physics_settings.tres")
 ## The car model instance (the configurator's .glb).
 @export var model_path: NodePath = ^"Model"
 
@@ -160,11 +142,11 @@ func _build_wheels() -> void:
 ## rays carry the car, the box only keeps the wheel out of walls and rails.
 func _add_wheel_box(w: Wheel) -> void:
 	var box := BoxShape3D.new()
-	box.size = Vector3(w.width, 2.0 * w.radius - WHEEL_BOX_CLEARANCE, 1.8 * w.radius)
+	box.size = Vector3(w.width, 2.0 * w.radius - physics.wheel_box_clearance, 1.8 * w.radius)
 	var shape := CollisionShape3D.new()
 	shape.name = "WheelBox_" + w.node.name.trim_prefix("Wheel_")
 	shape.shape = box
-	shape.position = w.center + Vector3.UP * WHEEL_BOX_CLEARANCE * 0.5
+	shape.position = w.center + Vector3.UP * physics.wheel_box_clearance * 0.5
 	add_child(shape)
 
 
@@ -206,8 +188,8 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	var up := xf.basis.y
 	for w in wheels:
-		var anchor := xf * (w.center + Vector3.UP * ANCHOR_HEIGHT)
-		var reach := ANCHOR_HEIGHT + setup.droop + w.radius
+		var anchor := xf * (w.center + Vector3.UP * physics.anchor_height)
+		var reach := physics.anchor_height + setup.droop + w.radius
 		var query := PhysicsRayQueryParameters3D.create(anchor, anchor - up * reach)
 		query.exclude = [get_rid()]
 		var hit := space.intersect_ray(query)
@@ -215,7 +197,7 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 		w.contact = not hit.is_empty()
 		if w.contact:
 			var length := anchor.distance_to(hit.position) - w.radius
-			w.compression = minf(w.static_compression + ANCHOR_HEIGHT - length, w.static_compression + MAX_TRAVEL)
+			w.compression = minf(w.static_compression + physics.anchor_height - length, w.static_compression + physics.max_travel)
 			w.contact_point = hit.position
 			w.contact_normal = hit.normal
 		else:
@@ -225,11 +207,11 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 		if not w.contact:
 			w.load = 0.0
 			continue
-		var velocity := clampf((w.compression - w.previous_compression) / delta, -MAX_DAMPER_SPEED, MAX_DAMPER_SPEED)
+		var velocity := clampf((w.compression - w.previous_compression) / delta, -physics.max_damper_speed, physics.max_damper_speed)
 		var force := w.spring_rate * maxf(w.compression, 0.0) + w.damper_rate * velocity
-		var bump := w.compression - (w.static_compression + BUMP_TRAVEL)
+		var bump := w.compression - (w.static_compression + physics.bump_travel)
 		if bump > 0.0:
-			force += BUMP_STIFFNESS * w.spring_rate * bump
+			force += physics.bump_stiffness * w.spring_rate * bump
 		w.load = force
 
 	# Anti-roll bars: move load from the less compressed side to the more compressed one.
@@ -312,8 +294,8 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 		# Wheel spin, integrated implicitly: the tyre force reacts so fast to
 		# spin that an explicit step would oscillate.
 		var force := TyreModel.force((w.spin * w.radius - vx) / reference, slip_tan, w.load, w.width, setup)
-		var nudged := TyreModel.force(((w.spin + SPIN_EPSILON) * w.radius - vx) / reference, slip_tan, w.load, w.width, setup)
-		var stiffness := maxf((nudged.x - force.x) / SPIN_EPSILON, 0.0) * w.radius
+		var nudged := TyreModel.force(((w.spin + physics.spin_epsilon) * w.radius - vx) / reference, slip_tan, w.load, w.width, setup)
+		var stiffness := maxf((nudged.x - force.x) / physics.spin_epsilon, 0.0) * w.radius
 		var effective := wheel_inertia + delta * stiffness
 		var spin := w.spin + delta * (torque - force.x * w.radius) / effective
 		w.spin = _apply_brake(spin, brake_torque * delta / effective)
@@ -350,7 +332,7 @@ func _apply_aerodynamics(xf: Transform3D) -> void:
 ## Moves the model's uprights and wheels: suspension travel, steering, spin.
 func _update_visuals(delta: float) -> void:
 	for w in wheels:
-		var travel := clampf(w.compression - w.static_compression, -setup.droop, BUMP_TRAVEL)
+		var travel := clampf(w.compression - w.static_compression, -setup.droop, physics.bump_travel)
 		w.upright.position = w.upright_rest + Vector3.UP * travel
 		w.upright.rotation.y = w.steer_angle
 		w.spin_angle = fmod(w.spin_angle + w.spin * delta, TAU)

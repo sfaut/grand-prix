@@ -33,18 +33,18 @@ Each physics step runs, in order: gearbox, suspension, tyres and drivetrain, aer
 - Mass and inertia come from `CarSetup` (`mass`, `inertia`, a diagonal tensor in kg·m²).
 - The center of mass is set by hand: height `cg_height`, and along Z between the rear and front axles so that the front carries `front_weight` of the weight.
 - Godot's default damping is **replaced by 0** (linear and angular). Left at its default (0.1), it acted as a hidden drag of about 3.7 kN at 300 km/h and capped the top speed at 223 km/h. Drag and rolling resistance are modeled explicitly instead.
-- The collision shape (`car.tscn`) is a box, 0.8 × 0.5 × 4.4 m, centered 0.4 m up. Each wheel adds a box of its width and about its diameter, raised `WHEEL_BOX_CLEARANCE` (15 cm) off the ground (`_add_wheel_box`). The wheels touch the ground only through their rays; the boxes keep them out of walls and rails. Without them a wheel could ride onto a guard rail, and its ray then threw the car into the air (see the travel and damper caps below).
+- The collision shape (`car.tscn`) is a box, 0.8 × 0.5 × 4.4 m, centered 0.4 m up. Each wheel adds a box of its width and about its diameter, raised `wheel_box_clearance` (15 cm) off the ground (`_add_wheel_box`). The wheels touch the ground only through their rays; the boxes keep them out of walls and rails. Without them a wheel could ride onto a guard rail, and its ray then threw the car into the air (see the travel and damper caps below).
 - `can_sleep` is off so the car never freezes.
 
 ### Suspension
 
-One ray per wheel, cast along the car's down axis from an anchor `ANCHOR_HEIGHT` (0.25 m) above the wheel center, over `ANCHOR_HEIGHT + droop + radius`.
+One ray per wheel, cast along the car's down axis from an anchor `anchor_height` (0.25 m) above the wheel center, over `anchor_height + droop + radius`.
 
-- **Compression** is measured from the static position: `static_compression + ANCHOR_HEIGHT − (hit distance − radius)`. The static compression is the one that holds the static load: `static_load / spring_rate`, with the static load split by `front_weight` between the axles.
+- **Compression** is measured from the static position: `static_compression + anchor_height − (hit distance − radius)`. The static compression is the one that holds the static load: `static_load / spring_rate`, with the static load split by `front_weight` between the axles.
 - **Spring and damper**: `load = k·compression + c·(compression rate)`. The damper rate is derived from the damping ratio: `c = 2·ζ·√(k·m_corner)`, with `m_corner` the static load over g. Raise `damping_ratio` for a car that settles faster and bounces less, lower it for more grip on bumps.
-- **Bump stop**: beyond `BUMP_TRAVEL` (5 cm) of compression past static, the stiffness rises by `BUMP_STIFFNESS × k` (10 times), so the car never bottoms out through the ground.
-- **Travel cap**: the compression never exceeds static + `MAX_TRAVEL` (8 cm). A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there: anything higher is for the collision shapes.
-- **Damper speed cap**: the compression rate fed to the damper is clamped to ±`MAX_DAMPER_SPEED` (2 m/s). A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. Before both caps, grazing the bridge rail at 150 km/h sent the car up to 68 m.
+- **Bump stop**: beyond `bump_travel` (5 cm) of compression past static, the stiffness rises by `bump_stiffness × k` (10 times), so the car never bottoms out through the ground.
+- **Travel cap**: the compression never exceeds static + `max_travel` (8 cm). A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there: anything higher is for the collision shapes.
+- **Damper speed cap**: the compression rate fed to the damper is clamped to ±`max_damper_speed` (2 m/s). A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. Before both caps, grazing the bridge rail at 150 km/h sent the car up to 68 m.
 - **Droop**: without contact, the wheel hangs `droop` below its static position.
 - **Anti-roll bars**: on each axle, `rate × (compression_left − compression_right)` of load moves from the less compressed wheel to the more compressed one. A stiffer front bar gives more understeer, a stiffer rear bar more oversteer.
 - Loads are clamped at 0: a tyre cannot pull the car down.
@@ -69,7 +69,7 @@ One ray per wheel, cast along the car's down axis from an anchor `ANCHOR_HEIGHT`
 - **Clutch**: it slips when the wheels would drag the engine below `idle_rpm` (starting, or a stop). It then holds the engine at `idle_rpm + throttle × (launch_rpm − idle_rpm)` (up to 8 000 rpm at full throttle), passes the engine torque at that speed, and decouples the engine inertia from the wheels. It locks again once the wheels reach that speed.
 - **Torque to the wheels**: `engine_torque × gear_ratio × final_drive × efficiency`, split evenly between driven wheels (open differential without slip transfer).
 - **Inertia**: with the clutch locked, each driven wheel adds its share of the engine inertia seen through the gearbox, `engine_inertia × ratio² / driven_count`. Low gears therefore accelerate the wheels more slowly.
-- **Spin integration** is implicit: the tyre force reacts so strongly to spin that an explicit step oscillates. The tyre force's slope with respect to spin is measured numerically (a nudge of `SPIN_EPSILON` = 0.05 rad/s) and added to the inertia for the step: `ω += dt·(T − Fx·r) / (I + dt·stiffness)`.
+- **Spin integration** is implicit: the tyre force reacts so strongly to spin that an explicit step oscillates. The tyre force's slope with respect to spin is measured numerically (a nudge of `spin_epsilon` = 0.05 rad/s) and added to the inertia for the step: `ω += dt·(T − Fx·r) / (I + dt·stiffness)`.
 - **Brakes and rolling resistance** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`. Rolling resistance is what keeps a car at rest still on a slope and slows a coasting car.
 
 ### Gearbox
@@ -82,6 +82,22 @@ Automatic: up a gear above `upshift_rpm`, down below `downshift_rpm` (set low, 7
 
 - **Downforce**: `½·ρ·v²·lift_area`, along the car's down axis, split between points over the front and rear axles by `aero_front_share`. More front share sharpens the turn-in at speed.
 - **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 305 km/h in sixth.
+
+### General physics settings
+
+Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `vehicle/physics_settings.tres` holds their values, and `Car.physics` loads that file. The editor rewrites a .tres without its comments when it saves it, so this table is the reference for what each one does; keep it in step with the file.
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Suspension | `anchor_height` | 0.25 m | Height of the ray's start above the wheel center, inside the body. The ray reaches `anchor_height + droop + radius` down. |
+| | `bump_travel` | 0.05 m | Upward travel from static ride height before the bump stop. |
+| | `bump_stiffness` | 10 | Bump stop stiffness, as a multiple of the spring rate: the car never bottoms out through the ground. |
+| | `max_travel` | 0.08 m | Largest upward travel, bump stop included. A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there; anything higher is for the collision shapes. Must stay below `wheel_box_clearance`. |
+| | `max_damper_speed` | 2 m/s | Damper speed limit. A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. |
+| Collision | `wheel_box_clearance` | 0.15 m | Gap between the bottom of a wheel and its collision box, so the boxes never touch flat ground. |
+| Numerics | `spin_epsilon` | 0.05 rad/s | Nudge used to measure how fast the tyre force changes with wheel spin, for the implicit spin integration. |
+
+Before `max_travel`, `max_damper_speed` and the wheel boxes, grazing the bridge rail at 150 km/h sent the car up to 68 m.
 
 ### Tuning values
 
