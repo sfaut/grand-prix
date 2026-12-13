@@ -9,10 +9,10 @@ extends RigidBody3D
 ## extras (parts of type "wheel"), so any car exported by the configurator,
 ## six-wheelers included, drives without code changes.
 
-## Physical parameters of the car: its setup file (vehicle/setups/<car>.tres).
+## Physical parameters of the car: its setup file (settings/cars/<car>.tres).
 @export var setup: CarSetup
 ## General settings of the vehicle physics, shared by every car.
-@export var physics: PhysicsSettings = preload("res://vehicle/physics_settings.tres")
+@export var physics: PhysicsSettings = preload("res://settings/physics.tres")
 ## The car model instance (the configurator's .glb).
 @export var model_path: NodePath = ^"Model"
 
@@ -55,7 +55,7 @@ var _driven_radius := 0.33
 
 
 func _ready() -> void:
-	assert(setup != null, "The car needs a setup file (vehicle/setups/<car>.tres).")
+	assert(setup != null, "The car needs a setup file (settings/cars/<car>.tres).")
 	mass = setup.mass
 	inertia = setup.inertia
 	can_sleep = false

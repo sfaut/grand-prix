@@ -2,7 +2,7 @@ class_name PhysicsSettings
 extends Resource
 ## General settings of the vehicle physics, shared by every car: suspension
 ## limits, gearbox automation and numerical details. The values live in
-## physics_settings.tres; what each one does, and why it has its value, is in
+## settings/physics.tres; what each one does, and why it has its value, is in
 ## docs/implementation.md (the editor drops comments from a .tres when it saves
 ## it). The defaults here are neutral on purpose: the editor leaves out of a
 ## .tres every value equal to its default, and the file must hold them all.

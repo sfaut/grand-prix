@@ -10,8 +10,8 @@ Values meant to be tuned are kept in data files, one per subject; this document 
 
 | File | Content | Documented in |
 | --- | --- | --- |
-| `vehicle/setups/<car>.tres` (`CarSetup`) | One per car, for the teams: mass, suspension, tyres, engine, gearbox, brakes, aero | [Tuning values](#tuning-values) |
-| `vehicle/physics_settings.tres` (`PhysicsSettings`) | Shared by every car: suspension limits, gearbox automation, numerics | [General physics settings](#general-physics-settings) |
+| `settings/cars/<car>.tres` (`CarSetup`) | One per car, for the teams: mass, suspension, tyres, engine, gearbox, brakes, aero | [Tuning values](#tuning-values) |
+| `settings/physics.tres` (`PhysicsSettings`) | Shared by every car: suspension limits, gearbox automation, numerics | [General physics settings](#general-physics-settings) |
 
 `car.tscn` points the car at its setup file (`Car.setup`); a car without one stops at startup.
 
@@ -106,7 +106,7 @@ Flat out from a standstill, the car stays in first up to about 113 km/h, the whe
 
 ### General physics settings
 
-Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `vehicle/physics_settings.tres` holds their values, and `Car.physics` loads that file. This table is the reference for what each one does; keep it in step with the file.
+Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resource`) declares them, `settings/physics.tres` holds their values, and `Car.physics` loads that file. This table is the reference for what each one does; keep it in step with the file.
 
 | Group | Parameter | Value | Role |
 | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ Before `max_travel`, `max_damper_speed` and the wheel boxes, grazing the bridge 
 
 ### Tuning values
 
-Values of `vehicle/setups/prototype-01.tres` (`CarSetup`, prototype 01); keep this table in step with the file:
+Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep this table in step with the file:
 
 | Group | Parameter | Value | Effect |
 | --- | --- | --- | --- |

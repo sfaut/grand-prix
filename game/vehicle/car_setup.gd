@@ -4,7 +4,7 @@ extends Resource
 ##
 ## Geometry (wheel positions, radii, steering and driven axles) comes from the
 ## car's .glb, exported by the car configurator. The values of each car live
-## in its own file, vehicle/setups/<car>.tres, which a team tunes; what each
+## in its own file, settings/cars/<car>.tres, which a team tunes; what each
 ## parameter does is documented here and in docs/implementation.md (the editor
 ## drops comments from a .tres when it saves it). The defaults here are
 ## neutral on purpose: the editor leaves out of a .tres every value equal to
