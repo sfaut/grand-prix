@@ -16,6 +16,16 @@ const ANCHOR_HEIGHT := 0.25
 const BUMP_TRAVEL := 0.05
 ## Bump stop stiffness, as a multiple of the spring rate.
 const BUMP_STIFFNESS := 10.0
+## Largest upward wheel travel from static ride height, bump stop included, in m.
+## A ray that finds the ground higher (a wheel over a kerb or a rail) is
+## clamped here: anything higher is for the body and wheel collision shapes.
+const MAX_TRAVEL := 0.08
+## Damper speed limit, in m/s: a real damper saturates, and a ray jumping onto
+## an obstacle would otherwise read as an enormous speed in a single step.
+const MAX_DAMPER_SPEED := 2.0
+## Clearance between the bottom of a wheel and its collision box, in m: more
+## than MAX_TRAVEL, so the boxes never touch flat ground.
+const WHEEL_BOX_CLEARANCE := 0.15
 ## Step used to estimate how fast the tyre force changes with wheel spin, in rad/s.
 const SPIN_EPSILON := 0.05
 
@@ -123,6 +133,7 @@ func _build_wheels() -> void:
 		w.driven = bool(extras.get("driven", false))
 		w.front = w.center.z > 0.0
 		wheels.append(w)
+		_add_wheel_box(w, float(extras.get("width", 0.3)))
 
 	var fronts := wheels.filter(func(w: Wheel) -> bool: return w.front)
 	var rears := wheels.filter(func(w: Wheel) -> bool: return not w.front)
@@ -139,6 +150,18 @@ func _build_wheels() -> void:
 		w.damper_rate = 2.0 * setup.damping_ratio * sqrt(w.spring_rate * static_load / gravity)
 		w.inertia = setup.wheel_inertia_front if w.front else setup.wheel_inertia_rear
 		w.brake_torque = setup.brake_torque_front if w.front else setup.brake_torque_rear
+
+
+## Adds a collision box around a wheel, raised off the ground: the suspension
+## rays carry the car, the box only keeps the wheel out of walls and rails.
+func _add_wheel_box(w: Wheel, width: float) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(width, 2.0 * w.radius - WHEEL_BOX_CLEARANCE, 1.8 * w.radius)
+	var shape := CollisionShape3D.new()
+	shape.name = "WheelBox_" + w.node.name.trim_prefix("Wheel_")
+	shape.shape = box
+	shape.position = w.center + Vector3.UP * WHEEL_BOX_CLEARANCE * 0.5
+	add_child(shape)
 
 
 ## Average local Z of [param group] wheels.
@@ -188,7 +211,7 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 		w.contact = not hit.is_empty()
 		if w.contact:
 			var length := anchor.distance_to(hit.position) - w.radius
-			w.compression = w.static_compression + ANCHOR_HEIGHT - length
+			w.compression = minf(w.static_compression + ANCHOR_HEIGHT - length, w.static_compression + MAX_TRAVEL)
 			w.contact_point = hit.position
 			w.contact_normal = hit.normal
 		else:
@@ -198,7 +221,7 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 		if not w.contact:
 			w.load = 0.0
 			continue
-		var velocity := (w.compression - w.previous_compression) / delta
+		var velocity := clampf((w.compression - w.previous_compression) / delta, -MAX_DAMPER_SPEED, MAX_DAMPER_SPEED)
 		var force := w.spring_rate * maxf(w.compression, 0.0) + w.damper_rate * velocity
 		var bump := w.compression - (w.static_compression + BUMP_TRAVEL)
 		if bump > 0.0:
