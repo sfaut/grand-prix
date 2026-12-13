@@ -20,7 +20,10 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 │   └── exploration-summary.md
 ├── game/                   Godot 4 project (GDScript, Compatibility renderer)
 │   ├── assets/cars/        Cars exported by the configurator (.glb)
-│   └── scenes/             Scenes; showroom.tscn checks an imported car
+│   ├── vehicle/            Car physics (suspension, tyres, drivetrain, aero)
+│   ├── drivers/            Player and autotest drivers
+│   ├── camera/, ui/        Car camera, telemetry overlay
+│   └── scenes/             Test ground (main scene), showroom
 └── tools/
     └── car-configurator/   3D single-seater configurator (Vue 3 + Vite + TypeScript + Three.js)
 ```
@@ -32,6 +35,25 @@ Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the brow
 ```sh
 godot --path game
 ```
+
+The main scene is a flat test ground with the drivable prototype car.
+
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Throttle | Up / W | Right trigger |
+| Brake (hold at a stop to reverse) | Down / S | Left trigger |
+| Steer | Left, Right / A, D | Left stick |
+| Reset the car | R | Start |
+| Chase or cockpit camera | C | Y |
+| Telemetry overlay | F3 / T | Back |
+
+A scripted driver checks the physics without a window (acceleration, top speed, braking, rest, steady circle); it exits with code 1 when a check fails, and `--trace` prints the telemetry every second:
+
+```sh
+godot --headless --path game --fixed-fps 240 -- --autotest
+```
+
+`scenes/showroom.tscn` displays an imported car (`-- --angle=39.4` for a fixed view).
 
 ## Car configurator
 
