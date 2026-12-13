@@ -1,0 +1,340 @@
+{
+  "format": 2,
+  "name": "Prototype 01",
+  "axles": [
+    {
+      "id": "F",
+      "y": -1.8,
+      "track": 1.62,
+      "radius": 0.33,
+      "width": 0.3,
+      "steer": true,
+      "driven": false
+    },
+    {
+      "id": "R",
+      "y": 1.8,
+      "track": 1.56,
+      "radius": 0.345,
+      "width": 0.4,
+      "steer": false,
+      "driven": true
+    }
+  ],
+  "chassis": {
+    "width": 0.38,
+    "height": 0.64
+  },
+  "nose": {
+    "length": 1.36,
+    "tipHeight": 0.245,
+    "tipWidth": 0.08,
+    "coneLength": 0.3
+  },
+  "frontWing": {
+    "span": 1.73,
+    "chord": 0.36,
+    "height": 0.09,
+    "flaps": 1,
+    "flapAngle": 18,
+    "endplateHeight": 0.26
+  },
+  "rearWing": {
+    "height": 0.78,
+    "span": 0.98,
+    "chord": 0.28,
+    "flaps": 1,
+    "flapAngle": 14,
+    "endplateLength": 0.56,
+    "beamWing": true
+  },
+  "sidepods": {
+    "width": 0.76,
+    "height": 0.48,
+    "frontY": -0.45,
+    "rearY": 1.5,
+    "undercut": 0.2
+  },
+  "engineCover": {
+    "height": 0.86,
+    "fin": false
+  },
+  "airbox": {
+    "height": 0.98,
+    "style": "airbox"
+  },
+  "floor": {
+    "width": 0.72,
+    "diffuserHeight": 0.17
+  },
+  "options": {
+    "mirrors": true,
+    "deflectors": true,
+    "driver": true,
+    "wheelSegments": 14
+  },
+  "palette": {
+    "name": "Lagune",
+    "colors": {
+      "carbon": "#1b1c1f",
+      "rim": "#8c9096",
+      "tyre": "#101010",
+      "suspension": "#2c2e33",
+      "visor": "#11161d",
+      "dark": "#08090a",
+      "primary": "#0a7a80",
+      "secondary": "#f7c21a",
+      "accent": "#f4f4f0",
+      "helmet": "#f2f2ee"
+    }
+  },
+  "livery": {
+    "monocoque": "primary",
+    "noseBody": "primary",
+    "noseCone": "secondary",
+    "frontWingMain": "secondary",
+    "frontWingFlaps": "secondary",
+    "frontWingEndplates": "primary",
+    "rearWingMain": "secondary",
+    "rearWingFlaps": "secondary",
+    "rearWingEndplates": "primary",
+    "rearWingBeam": "carbon",
+    "sidepods": "primary",
+    "sidepodTops": "accent",
+    "engineCover": "primary",
+    "engineFin": "secondary",
+    "airbox": "secondary",
+    "mirrors": "primary",
+    "deflectors": "carbon",
+    "floor": "carbon",
+    "helmet": "helmet",
+    "helmetStripe": "secondary",
+    "rims": "rim"
+  },
+  "breakage": {
+    "monocoque": {
+      "breakable": false,
+      "detachable": false,
+      "health": 1000,
+      "mass_kg": 60,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "cockpit": {
+      "breakable": false,
+      "detachable": false,
+      "health": 1000,
+      "mass_kg": 1,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "driver": {
+      "breakable": false,
+      "detachable": false,
+      "health": 1000,
+      "mass_kg": 5,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "mirror": {
+      "breakable": true,
+      "detachable": true,
+      "health": 10,
+      "mass_kg": 0.5,
+      "aero_loss": 0,
+      "debris": 2
+    },
+    "deflector": {
+      "breakable": true,
+      "detachable": true,
+      "health": 25,
+      "mass_kg": 1.5,
+      "aero_loss": 0.03,
+      "debris": 3
+    },
+    "nose": {
+      "breakable": true,
+      "detachable": true,
+      "health": 120,
+      "mass_kg": 6,
+      "aero_loss": 0.05,
+      "debris": 4
+    },
+    "nose_cone": {
+      "breakable": true,
+      "detachable": true,
+      "health": 40,
+      "mass_kg": 2,
+      "aero_loss": 0.01,
+      "debris": 4
+    },
+    "front_wing": {
+      "breakable": true,
+      "detachable": true,
+      "health": 80,
+      "mass_kg": 2,
+      "aero_loss": 0.05,
+      "debris": 2
+    },
+    "front_wing_main": {
+      "breakable": true,
+      "detachable": true,
+      "health": 50,
+      "mass_kg": 2.5,
+      "aero_loss": 0.12,
+      "debris": 4
+    },
+    "front_wing_flap": {
+      "breakable": true,
+      "detachable": true,
+      "health": 20,
+      "mass_kg": 0.8,
+      "aero_loss": 0.04,
+      "debris": 2
+    },
+    "front_wing_endplate": {
+      "breakable": true,
+      "detachable": true,
+      "health": 15,
+      "mass_kg": 0.6,
+      "aero_loss": 0.02,
+      "debris": 2
+    },
+    "sidepod": {
+      "breakable": true,
+      "detachable": true,
+      "health": 90,
+      "mass_kg": 10,
+      "aero_loss": 0.02,
+      "debris": 5
+    },
+    "roll_hoop": {
+      "breakable": false,
+      "detachable": false,
+      "health": 500,
+      "mass_kg": 4,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "engine_cover": {
+      "breakable": true,
+      "detachable": true,
+      "health": 60,
+      "mass_kg": 6,
+      "aero_loss": 0.02,
+      "debris": 4
+    },
+    "engine_fin": {
+      "breakable": true,
+      "detachable": true,
+      "health": 15,
+      "mass_kg": 0.5,
+      "aero_loss": 0,
+      "debris": 2
+    },
+    "floor": {
+      "breakable": true,
+      "detachable": false,
+      "health": 200,
+      "mass_kg": 14,
+      "aero_loss": 0.15,
+      "debris": 6
+    },
+    "diffuser": {
+      "breakable": true,
+      "detachable": true,
+      "health": 60,
+      "mass_kg": 4,
+      "aero_loss": 0.12,
+      "debris": 4
+    },
+    "gearbox": {
+      "breakable": false,
+      "detachable": false,
+      "health": 400,
+      "mass_kg": 40,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "rear_wing": {
+      "breakable": true,
+      "detachable": true,
+      "health": 100,
+      "mass_kg": 3,
+      "aero_loss": 0.1,
+      "debris": 3
+    },
+    "rear_wing_main": {
+      "breakable": true,
+      "detachable": true,
+      "health": 60,
+      "mass_kg": 3,
+      "aero_loss": 0.15,
+      "debris": 4
+    },
+    "rear_wing_flap": {
+      "breakable": true,
+      "detachable": true,
+      "health": 30,
+      "mass_kg": 1,
+      "aero_loss": 0.06,
+      "debris": 2
+    },
+    "rear_wing_endplate": {
+      "breakable": true,
+      "detachable": true,
+      "health": 25,
+      "mass_kg": 1.2,
+      "aero_loss": 0.03,
+      "debris": 2
+    },
+    "rear_wing_beam": {
+      "breakable": true,
+      "detachable": true,
+      "health": 30,
+      "mass_kg": 1,
+      "aero_loss": 0.03,
+      "debris": 2
+    },
+    "suspension": {
+      "breakable": true,
+      "detachable": true,
+      "health": 150,
+      "mass_kg": 0,
+      "aero_loss": 0,
+      "debris": 0
+    },
+    "wishbone": {
+      "breakable": true,
+      "detachable": true,
+      "health": 60,
+      "mass_kg": 1.5,
+      "aero_loss": 0,
+      "debris": 2
+    },
+    "pushrod": {
+      "breakable": true,
+      "detachable": true,
+      "health": 40,
+      "mass_kg": 0.6,
+      "aero_loss": 0,
+      "debris": 1
+    },
+    "upright": {
+      "breakable": true,
+      "detachable": true,
+      "health": 120,
+      "mass_kg": 3,
+      "aero_loss": 0,
+      "debris": 1
+    },
+    "wheel": {
+      "breakable": false,
+      "detachable": true,
+      "health": 200,
+      "mass_kg": 12,
+      "aero_loss": 0,
+      "debris": 0
+    }
+  }
+}
