@@ -285,10 +285,29 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 
 `drivers/track_driver.gd` (`TrackDriver`), with `--driver=ai`, laps the track; it is the starting point of the AI opponent.
 
-- **Steering**: pure pursuit towards the centerline point `AIM_BASE` (8 m) + `AIM_TIME` (0.5 s) of travel ahead.
-- **Speed**: probes the centerline radius every `PROBE_STEP` (10 m) up to the braking distance ahead. Each probe allows `√(CORNER_GRIP × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × BRAKING × d)` now (18 m/s²), capped at 85 m/s. Over the target speed it brakes in proportion to the excess.
+- **Steering**: pure pursuit towards the centerline point `aim_base` (8 m) + `aim_time` (0.5 s) of travel ahead.
+- **Speed**: probes the centerline radius every `probe_step` (10 m) up to the braking distance ahead plus `horizon_extra`. Each probe allows `√(corner_grip × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × braking × d)` now (18 m/s²), capped at `max_speed` (85 m/s). Over the target speed it brakes in proportion to the excess.
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
 - It laps in 35.8 s (38.7 s for the first lap, from a standing start).
+
+### Computer driver settings
+
+These values make a fast, clean driver; an opponent of lesser skill gets its own file, with a lower `corner_grip`, a shorter `braking` or a slower pedal dosing. `settings/ai_driver.tres` (`TrackDriverSettings`, declared in `drivers/track_driver_settings.gd`), loaded by `TrackDriver.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Steering | `aim_base` | 8 m | Look-ahead of the steering at a standstill. |
+|  | `aim_time` | 0.5 s | Extra steering look-ahead, in time of travel at the current speed. |
+| Speed | `corner_grip` | 13 m/s² | Lateral acceleration the driver allows itself in corners. |
+|  | `braking` | 18 m/s² | Deceleration the driver counts on to slow down before a corner. |
+|  | `max_speed` | 85 m/s | Speed the driver never exceeds. |
+|  | `probe_step` | 10 m | Distance between the curvature probes ahead. |
+|  | `horizon_extra` | 30 m | Distance probed beyond the braking distance. |
+|  | `brake_gain` | 0.4 per m/s | Brake pedal per m/s above the target speed. |
+| Pedals | `traction_slip` | 0.12 | Slip ratio beyond which the driver eases off a pedal (spin or lock). |
+|  | `pedal_release_rate` | 6 full travel per second | How fast the driver eases off a pedal. |
+|  | `pedal_press_rate` | 3 full travel per second | How fast the driver presses a pedal again. |
+|  | `pedal_min` | 0.2 | Lowest pedal position the driver eases off to. |
 
 ## Checks
 

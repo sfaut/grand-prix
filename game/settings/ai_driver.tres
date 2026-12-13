@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TrackDriverSettings" format=3]
+
+[ext_resource type="Script" path="res://drivers/track_driver_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+aim_base = 8.0
+aim_time = 0.5
+corner_grip = 13.0
+braking = 18.0
+max_speed = 85.0
+probe_step = 10.0
+horizon_extra = 30.0
+brake_gain = 0.4
+traction_slip = 0.12
+pedal_release_rate = 6.0
+pedal_press_rate = 3.0
+pedal_min = 0.2
