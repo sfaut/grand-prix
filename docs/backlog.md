@@ -27,3 +27,8 @@ Each aid needs visual feedback when it acts: an indicator on the HUD that lights
 ## Racing
 
 - **AI opponent**: a second car on the circuit, driven by `TrackDriver` (which already laps the track along its centerline, see [implementation.md](implementation.md#computer-driver)); then a racing line instead of the centerline, and avoiding the other car.
+- **Drivers of different skill**: a second computer driver file (`settings/ai_driver.tres` copied, with a lower `corner_grip`, a shorter `braking` or a slower pedal dosing) to check that a team can deviate from the optimal values.
+
+## Settings
+
+- **Road and ground looks**: settings for the road markings (edge lines, start line) and the ground grid, which are still the defaults of the uniforms in `shaders/road.gdshader` and `shaders/grid_ground.gdshader`.
