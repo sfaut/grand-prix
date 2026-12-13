@@ -1,0 +1,23 @@
+# Backlog
+
+Ideas and requests set aside for later. Each entry says what is wanted and, when known, how it could be built.
+
+## Cockpit
+
+- **Steering wheel that follows the controls.** A wheel in the cockpit turns with the steering input (a lock-to-lock ratio to choose, about 2× the road-wheel angle reads well). The configurator would model it as its own part (`part=steering_wheel` in the extras) so Godot can rotate it around its column axis.
+- **Driver's hands on the wheel.** Hands (gloves) attached to the wheel rim at about 9 and 3 o'clock, turning with it. Later: let go with one hand on gear changes.
+
+## Driving aids
+
+Arcade aids, each one switchable on or off (from a menu, and from a key or button while driving):
+
+- **Traction control**: cuts the throttle when a driven wheel spins beyond a slip ratio threshold (the autotest driver already does a crude version: throttle 0.6 above 0.12 slip).
+- **ABS**: releases the brake on a wheel that is about to lock.
+- **Stability control**: trims throttle and brakes single wheels when the yaw rate departs from the one the steering asks for.
+- **Steering assist**: limits the steering angle to the one that gives peak lateral grip.
+
+Each aid needs visual feedback when it acts: an indicator on the HUD that lights up while it intervenes (TC, ABS, ESC), and the list of the aids that are on.
+
+## Racing
+
+- **AI opponent**: a car driven along the racing line of the circuit, after the circuit itself is in place.
