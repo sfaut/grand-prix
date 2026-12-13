@@ -1,15 +1,17 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://vehicle/car.gd" id="1_car"]
 [ext_resource type="PackedScene" path="res://assets/cars/prototype-01.glb" id="2_model"]
 [ext_resource type="Script" path="res://vehicle/engine_sound.gd" id="3_engine"]
 [ext_resource type="Script" path="res://vehicle/tyre_effects.gd" id="4_tyres"]
+[ext_resource type="Resource" path="res://vehicle/setups/prototype-01.tres" id="5_setup"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_body"]
 size = Vector3(0.8, 0.5, 4.4)
 
 [node name="Car" type="RigidBody3D"]
 script = ExtResource("1_car")
+setup = ExtResource("5_setup")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
