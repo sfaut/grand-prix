@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ControlsSettings" format=3]
+
+[ext_resource type="Script" path="res://drivers/controls_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+accelerate = PackedStringArray("key:Up", "key:W", "axis:trigger_right")
+brake = PackedStringArray("key:Down", "key:S", "axis:trigger_left")
+steer_left = PackedStringArray("key:Left", "key:A")
+steer_right = PackedStringArray("key:Right", "key:D")
+reset_car = PackedStringArray("key:R", "button:start")
+switch_camera = PackedStringArray("key:C", "button:y")
+toggle_telemetry = PackedStringArray("key:F3", "key:T", "button:back")
+toggle_minimap = PackedStringArray("key:M", "button:dpad_up")
+deadzone = 0.1
