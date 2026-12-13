@@ -269,7 +269,17 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 
 ## Lap timing
 
-`track/lap_timer.gd` (`LapTimer`) follows a car's distance along the lap every physics step. A lap counts when the car crosses the start line forward (the distance wraps from the end of the lap to its start) after covering `MIN_COVERAGE` (90 %) of the lap since the last crossing; the first crossing starts the timing, as the car spawns 8 m behind the line. A move longer than `JUMP` (30 m) in one step is a reset: the lap under way is still timed but marked void, and not kept as last or best.
+`track/lap_timer.gd` (`LapTimer`) follows a car's distance along the lap every physics step. A lap counts when the car crosses the start line forward (the distance wraps from the end of the lap to its start) after covering `lap_min_coverage` (90 %) of the lap since the last crossing; the first crossing starts the timing, as the car spawns `spawn_distance` (8 m) behind the line. A move longer than `lap_jump` (30 m) in one step is a reset: the lap under way is still timed but marked void, and not kept as last or best.
+
+### Race settings
+
+`settings/race.tres` (`RaceSettings`, declared in `track/race_settings.gd`), loaded by the driving scene (`race`), which hands it to the lap timer (`LapTimer.settings`). Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Start | `spawn_distance` | -8 m | Distance along the lap where the car starts, negative behind the start line. |
+| Lap timing | `lap_min_coverage` | 0.9 | Share of the lap the car must cover between two crossings of the line for a lap to count. |
+|  | `lap_jump` | 30 m | A move along the track longer than this in one step is a reset, which voids the lap. |
 
 ## Race overlay
 

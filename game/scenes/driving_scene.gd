@@ -10,8 +10,8 @@ extends Node3D
 ## - "--spawn=<m>": starts that many meters along the lap of the track;
 ## - "--driver=ai": the computer drives the car around the track.
 
-## Default start: this far along the lap, a few meters behind the start line.
-const DEFAULT_SPAWN := -8.0
+## Settings of the session on the circuit (settings/race.tres).
+@export var race: RaceSettings = preload("res://settings/race.tres")
 
 @onready var _car: Car = $Car
 @onready var _camera: CarCamera = $Camera
@@ -27,7 +27,7 @@ func _ready() -> void:
 		_camera.view = CarCamera.View.COCKPIT
 	var track := get_node_or_null(^"Track") as FigureEightTrack
 	if track:
-		var spawn := DEFAULT_SPAWN
+		var spawn := race.spawn_distance
 		for arg in args:
 			if arg.begins_with("--spawn="):
 				spawn = arg.get_slice("=", 1).to_float()
@@ -36,6 +36,7 @@ func _ready() -> void:
 		var timer := LapTimer.new()
 		timer.car = _car
 		timer.track = track
+		timer.settings = race
 		add_child(timer)
 		var hud := Hud.new()
 		hud.car = _car

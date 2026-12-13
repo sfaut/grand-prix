@@ -8,15 +8,12 @@ extends Node
 ## along the track) voids the lap under way: it is still timed, but not kept
 ## as last or best.
 
-## Share of the lap the car must cover between two crossings for a lap to count.
-const MIN_COVERAGE := 0.9
-## A move along the track longer than this in one step is a jump (reset), in m.
-const JUMP := 30.0
-
 ## The car to time.
 @export var car: Car
 ## The track it laps.
 @export var track: FigureEightTrack
+## How laps count (settings/race.tres).
+@export var settings: RaceSettings = preload("res://settings/race.tres")
 
 ## Completed laps.
 var laps := 0
@@ -46,7 +43,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var half := track.length * 0.5
 	var moved := fposmod(s - _s + half, track.length) - half
-	if absf(moved) > JUMP:
+	if absf(moved) > settings.lap_jump:
 		valid = false
 		moved = 0.0
 	if running:
@@ -54,12 +51,12 @@ func _physics_process(delta: float) -> void:
 	_covered += moved
 	# Crossing forward: the distance wraps from the end of the lap to its start.
 	if moved > 0.0 and s < _s:
-		if running and _covered > MIN_COVERAGE * track.length:
+		if running and _covered > settings.lap_min_coverage * track.length:
 			laps += 1
 			if valid:
 				last = current
 				best = current if best == 0.0 else minf(best, current)
-		if not running or _covered > MIN_COVERAGE * track.length:
+		if not running or _covered > settings.lap_min_coverage * track.length:
 			running = true
 			current = 0.0
 			valid = true

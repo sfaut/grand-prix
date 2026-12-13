@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RaceSettings" format=3]
+
+[ext_resource type="Script" path="res://track/race_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+spawn_distance = -8.0
+lap_min_coverage = 0.9
+lap_jump = 30.0
