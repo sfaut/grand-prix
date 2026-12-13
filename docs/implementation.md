@@ -291,7 +291,19 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 - `scenes/driving_scene.gd` is shared by the driving scenes: it connects the camera and telemetry to the car, adds the driver, and, when the scene has a child named `Track`, spawns the car on it, makes resets put the car back on the nearest stretch of road (`Car.reset_provider`), and adds a lap timer and the race overlay. It registers the input actions, whoever drives. User arguments: `--autotest`, `--camera=cockpit`, `--spawn=<m>`, `--driver=ai`.
 - `scenes/figure_eight.tscn` (main scene): the figure-eight circuit.
 - `scenes/test_ground.tscn`: a flat 6 km grid (thin lines every meter, thick ones every 10 m, from `shaders/grid_ground.gdshader`), used by the autotest.
-- `scenes/showroom.tscn`: an imported car on a plain floor, with an orbit camera.
+- `scenes/showroom.tscn`: an imported car on a plain floor, with an orbit camera; `-- --angle=<degrees>` holds a fixed view.
+
+### Showroom settings
+
+`settings/showroom.tres` (`ShowroomSettings`, declared in `scenes/showroom_settings.gd`), loaded by the showroom script (`settings`). Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Orbit | `orbit_speed` | 0.25 rad/s | Turning speed of the camera around the car. |
+|  | `orbit_distance` | 8 m | Horizontal distance from the camera to the car. |
+|  | `orbit_height` | 2.6 m | Height of the camera. |
+|  | `start_angle` | 0.8 rad | Angle of the camera at start. |
+|  | `look_height` | 0.35 m | Height of the point the camera looks at. |
 
 ### Lighting
 

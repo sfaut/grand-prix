@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShowroomSettings" format=3]
+
+[ext_resource type="Script" path="res://scenes/showroom_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+orbit_speed = 0.25
+orbit_distance = 8.0
+orbit_height = 2.6
+start_angle = 0.8
+look_height = 0.35
