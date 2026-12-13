@@ -33,7 +33,7 @@ Each physics step runs, in order: gearbox, suspension, tyres and drivetrain, aer
 - Mass and inertia come from `CarSetup` (`mass`, `inertia`, a diagonal tensor in kg·m²).
 - The center of mass is set by hand: height `cg_height`, and along Z between the rear and front axles so that the front carries `front_weight` of the weight.
 - Godot's default damping is **replaced by 0** (linear and angular). Left at its default (0.1), it acted as a hidden drag of about 3.7 kN at 300 km/h and capped the top speed at 223 km/h. Drag and rolling resistance are modeled explicitly instead.
-- The collision shape (`car.tscn`) is a single box, 0.8 × 0.5 × 4.4 m, centered 0.4 m up. The wheels have no collision shape: they touch the ground only through their rays.
+- The collision shape (`car.tscn`) is a box, 0.8 × 0.5 × 4.4 m, centered 0.4 m up. Each wheel adds a box of its width and about its diameter, raised `WHEEL_BOX_CLEARANCE` (15 cm) off the ground (`_add_wheel_box`). The wheels touch the ground only through their rays; the boxes keep them out of walls and rails. Without them a wheel could ride onto a guard rail, and its ray then threw the car into the air (see the travel and damper caps below).
 - `can_sleep` is off so the car never freezes.
 
 ### Suspension
@@ -43,6 +43,8 @@ One ray per wheel, cast along the car's down axis from an anchor `ANCHOR_HEIGHT`
 - **Compression** is measured from the static position: `static_compression + ANCHOR_HEIGHT − (hit distance − radius)`. The static compression is the one that holds the static load: `static_load / spring_rate`, with the static load split by `front_weight` between the axles.
 - **Spring and damper**: `load = k·compression + c·(compression rate)`. The damper rate is derived from the damping ratio: `c = 2·ζ·√(k·m_corner)`, with `m_corner` the static load over g. Raise `damping_ratio` for a car that settles faster and bounces less, lower it for more grip on bumps.
 - **Bump stop**: beyond `BUMP_TRAVEL` (5 cm) of compression past static, the stiffness rises by `BUMP_STIFFNESS × k` (10 times), so the car never bottoms out through the ground.
+- **Travel cap**: the compression never exceeds static + `MAX_TRAVEL` (8 cm). A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there: anything higher is for the collision shapes.
+- **Damper speed cap**: the compression rate fed to the damper is clamped to ±`MAX_DAMPER_SPEED` (2 m/s). A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. Before both caps, grazing the bridge rail at 150 km/h sent the car up to 68 m.
 - **Droop**: without contact, the wheel hangs `droop` below its static position.
 - **Anti-roll bars**: on each axle, `rate × (compression_left − compression_right)` of load moves from the less compressed wheel to the more compressed one. A stiffer front bar gives more understeer, a stiffer rear bar more oversteer.
 - Loads are clamped at 0: a tyre cannot pull the car down.
@@ -50,21 +52,23 @@ One ray per wheel, cast along the car's down axis from an anchor `ANCHOR_HEIGHT`
 
 ### Tyres
 
-`TyreModel.force(slip_ratio, slip_tan, load, setup)` returns the force in the contact patch: x along the wheel's heading (positive pushes forward), y sideways (positive to the wheel's left, opposing a slide to the right).
+`TyreModel.force(slip_ratio, slip_tan, load, width, setup)` returns the force in the contact patch: x along the wheel's heading (positive pushes forward), y sideways (positive to the wheel's left, opposing a slide to the right).
 
 - **Slips**: `slip_ratio = (ω·r − v_x) / ref` and `slip_tan = v_y / ref`, with `ref = max(|v_x|, slip_speed_floor)`. The floor (5 m/s) keeps the slips finite at a standstill; below it the tyre behaves like a viscous damper, which holds the car still.
 - **Combined slip** (similarity method): both slips are normalized by their peaks (`peak_slip_ratio`, `peak_slip_angle`), then combined into one magnitude `s = √(sx² + sy²)`. A single curve gives the force magnitude, shared between both directions by the ratio of the normalized slips: a tyre braking hard has less left for cornering.
-- **Curve**: `sin(C·atan(B·s))` with `B = tan(π / 2C)`, so it peaks at 1 for `s = 1`, then drops slowly. `tyre_shape` is C: a higher value drops faster after the peak (a more abrupt slide).
-- **Peak force**: `μ·load`, where `μ = grip × (1 − load_sensitivity × (load / nominal_load − 1))`, floored at half the grip. Load sensitivity makes a loaded tyre less efficient, which is what makes weight transfer matter (and anti-roll bars work).
+- **Curve**: `sin(C·atan(B·s))` with `B = tan(π / 2C)`, so it peaks at 1 for `s = 1`, then drops towards `sin(C·π/2)`. C blends from `tyre_shape_longitudinal` (1.4: 81 % of the peak left when spinning or locked) to `tyre_shape_lateral` (1.25: 92 % left in a full slide) by the lateral share of the slip, `sy² / s²`. A tyre loses more spinning or locked than sliding sideways. A single shared curve (C = 1.5, 71 % both ways) made a car that started to slide lose its rear at once.
+- **Peak force**: `μ·load`, where `μ = grip × (1 − load_sensitivity × (load / nominal − 1))`, floored at half the grip. Load sensitivity makes a loaded tyre less efficient, which is what makes weight transfer matter (and anti-roll bars work). The nominal load scales with the tyre width: `nominal = nominal_load × width / reference_width`. A wider tyre spreads its load over a larger contact patch and loses less grip to load: the 0.4 m rear tyres of the prototype against 0.3 m at the front. The width comes from the wheel extras.
 - **Contact frame**: the heading is projected on the ground plane given by the ray's hit normal; the lateral axis is `normal × forward`. The velocity of the contact point includes the body's rotation (`v + ω × (p − center_of_mass)`).
 - The force applied at the contact point is `forward·Fx + lateral·Fy + up·load`.
 
 ### Wheel spin and drivetrain
 
 - **Engine**: `torque_curve` (points of rpm and N·m, linearly interpolated by `CarSetup.torque_at`, flat beyond the ends) times the throttle. Above `redline_rpm` the torque is cut; with the throttle released above idle + 500 rpm, `engine_brake` N·m holds the car back.
-- **rpm** follows the driven wheels: `|average driven spin × total ratio| × 60 / 2π`, floored at `idle_rpm`. There is no clutch: the engine is always coupled.
+- **Torque curve**: a racing engine is weak low in its rev range: 110 N·m at 3 000 rpm (30 % of the peak), 220 at 6 000, 370 at 11 500. The previous curve (250 N·m at 4 000 rpm) broke the rear loose at part throttle in first-gear corners.
+- **rpm** follows the driven wheels, `|average driven spin × total ratio| × 60 / 2π`, while the clutch is locked.
+- **Clutch**: it slips when the wheels would drag the engine below `idle_rpm` (starting, or a stop). It then holds the engine at `idle_rpm + throttle × (launch_rpm − idle_rpm)` (up to 8 000 rpm at full throttle), passes the engine torque at that speed, and decouples the engine inertia from the wheels. It locks again once the wheels reach that speed.
 - **Torque to the wheels**: `engine_torque × gear_ratio × final_drive × efficiency`, split evenly between driven wheels (open differential without slip transfer).
-- **Inertia**: each driven wheel adds its share of the engine inertia seen through the gearbox, `engine_inertia × ratio² / driven_count`. Low gears therefore accelerate the wheels more slowly.
+- **Inertia**: with the clutch locked, each driven wheel adds its share of the engine inertia seen through the gearbox, `engine_inertia × ratio² / driven_count`. Low gears therefore accelerate the wheels more slowly.
 - **Spin integration** is implicit: the tyre force reacts so strongly to spin that an explicit step oscillates. The tyre force's slope with respect to spin is measured numerically (a nudge of `SPIN_EPSILON` = 0.05 rad/s) and added to the inertia for the step: `ω += dt·(T − Fx·r) / (I + dt·stiffness)`.
 - **Brakes and rolling resistance** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`. Rolling resistance is what keeps a car at rest still on a slope and slows a coasting car.
 
@@ -94,16 +98,19 @@ Current values of `CarSetup` (prototype 01):
 | | `anti_roll_front` / `rear` | 40 000 / 30 000 N/m | Balance between understeer and oversteer |
 | | `droop` | 0.05 m | Hanging travel without contact |
 | Tyres | `grip` | 1.7 | Friction coefficient at nominal load |
-| | `load_sensitivity` | 0.08 | Loss of μ per nominal load of extra load |
-| | `nominal_load` | 3 000 N | |
+| | `load_sensitivity` | 0.1 | Loss of μ per nominal load of extra load |
+| | `nominal_load` | 3 000 N | At `reference_width` |
+| | `reference_width` | 0.3 m | Nominal load scales with the tyre width |
 | | `peak_slip_ratio` | 0.10 | Longitudinal slip of peak force |
 | | `peak_slip_angle` | 0.10 (tan) | About 5.7° |
-| | `tyre_shape` | 1.5 | Drop after the peak |
+| | `tyre_shape_longitudinal` | 1.4 | Drop after the peak: 81 % left spinning or locked |
+| | `tyre_shape_lateral` | 1.25 | 92 % left in a full slide |
 | | `rolling_resistance` | 0.015 | |
 | | `slip_speed_floor` | 5 m/s | |
 | Steering | `max_steer_angle` | 20° | |
-| Engine | `torque_curve` | 250 N·m at 4 000 rpm, 330 at 8 000, 370 at 11 000, 360 at 13 000, 320 at 14 500 | |
-| | `idle_rpm` / `redline_rpm` | 4 000 / 14 500 | |
+| Engine | `torque_curve` | 110 N·m at 3 000 rpm, 220 at 6 000, 320 at 9 000, 370 at 11 500, 355 at 13 500, 320 at 14 500 | |
+| | `idle_rpm` / `redline_rpm` | 3 000 / 14 500 | |
+| | `launch_rpm` | 8 000 | Engine speed held by the slipping clutch at full throttle |
 | | `engine_brake` | 50 N·m | |
 | | `engine_inertia` | 0.15 kg·m² | |
 | Gearbox | `gear_ratios` | 2.93, 2.2, 1.75, 1.45, 1.22, 1.05 | |
@@ -121,17 +128,20 @@ Current values of `CarSetup` (prototype 01):
 Tuning tips:
 
 - **Too much understeer**: lower the front anti-roll bar, raise the rear one, move `aero_front_share` forward, or raise `front_weight`.
-- **Snap oversteer**: lower `tyre_shape` (gentler drop after the peak) or raise `peak_slip_angle` (a wider peak).
+- **Snap oversteer**: lower `tyre_shape_lateral` (gentler drop after the peak) or raise `peak_slip_angle` (a wider peak).
+- **Wheelspin that runs away**: lower `tyre_shape_longitudinal`; a spinning tyre that keeps less force leaves more torque to spin it further.
 - **Wheelspin out of slow corners**: lower the first gear ratios or the low-rpm torque.
 - **Brakes lock**: lower the brake torques, or move the balance towards the axle that doesn't lock.
 - **Car bounces**: raise `damping_ratio`. **Car bottoms out**: raise the springs.
 
 ## Controls and drivers
 
-- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions in code, so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry` (keys and buttons in the README).
+- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions in code, so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap` (keys and buttons in the README).
 - A driver is a node that writes a car's `CarControls` every physics step.
 - `PlayerDriver`: triggers and stick read as is; keyboard steering moves towards the key's target at 3 locks/s and back to center at 5 locks/s. The steering range narrows with speed, down to 35 % at 70 m/s, since a key or a stick can't dose small angles at high speed like a wheel can.
+- `TrackDriver`: the computer driver (`--driver=ai`), see [Computer driver](#computer-driver).
 - `AutotestDriver`: see [Checks](#checks).
+- The keyboard gives the throttle and brake at 0 or 100 %. At full throttle in first or second gear the engine pushes about twice what the rear tyres transmit, as on a real single-seater: the car is traction-limited at low speed, and full throttle out of a slow corner spins it. A gamepad trigger doses the throttle.
 
 ## Camera
 
@@ -147,7 +157,7 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 
 ## Scenes
 
-- `scenes/driving_scene.gd` is shared by the driving scenes: it connects the camera and telemetry to the car, adds the driver, and, when the scene has a child named `Track`, spawns the car on it and makes resets put the car back on the nearest stretch of road (`Car.reset_provider`). User arguments: `--autotest`, `--camera=cockpit`, `--spawn=<m>`.
+- `scenes/driving_scene.gd` is shared by the driving scenes: it connects the camera and telemetry to the car, adds the driver, and, when the scene has a child named `Track`, spawns the car on it, makes resets put the car back on the nearest stretch of road (`Car.reset_provider`), and adds a lap timer and the race overlay. It registers the input actions, whoever drives. User arguments: `--autotest`, `--camera=cockpit`, `--spawn=<m>`, `--driver=ai`.
 - `scenes/figure_eight.tscn` (main scene): the figure-eight circuit.
 - `scenes/test_ground.tscn`: a flat 6 km grid (thin lines every meter, thick ones every 10 m, from `shaders/grid_ground.gdshader`), used by the autotest.
 - `scenes/showroom.tscn`: an imported car on a plain floor, with an orbit camera.
@@ -167,13 +177,36 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 - **Centerline**: a lemniscate of Gerono, `x = a·cos t, z = b·sin 2t`, with `a` = `half_length` (400 m) and `b` = `half_width` (100 m). The ends have a radius of `4b²/a` (100 m); the straights cross at the origin at `2·atan(2b/a)` (53°). The lap is 1 902 m.
 - **Sampling**: the curve is sampled finely (8 192 points from `start_t`), measured, then resampled every `sample_step` (about 2 m, adjusted to divide the lap). Distances along the lap (`s`) start at 0 on the start line, at `t = 3π/2 − 0.4`, on the straight that passes under the bridge.
 - **Bridge**: the road height is a bell curve of `s`, `bridge_height · exp(−½·(d / bridge_spread)²)`, where `d` is the distance along the lap to the crossing at `t = π/2` (`bridge_s`, 1 122 m). With 7 m and a spread of 100 m, the steepest slope is 4.2 % and the clearance under the deck 6.4 m. The ramps are long, so the crest is gentle: at 80 m/s its curvature costs about 4.5 m/s² of load, well below gravity plus downforce.
-- **Road deck**: one mesh with three surfaces: the top (road shader), the sides and underside (concrete, `deck_thickness` 0.6 m), and the guard rails. The deck is `road_width` (12 m) plus a `shoulder_width` (1 m) on each side. The collision shape is a trimesh of the same triangles, with backface collision on.
-- **Guard rails**: thin walls, 0.9 m high and 0.2 m thick, on both edges wherever the road is higher than `rail_min_height` (0.25 m).
+- **Road deck**: one mesh with two surfaces: the top (road shader), and the sides and underside (concrete, `deck_thickness` 0.6 m). The deck is `road_width` (12 m) plus a `shoulder_width` (1 m) on each side. The collision shape is a trimesh of the same triangles, with backface collision on.
+- **Guard rails** (`_build_rails`): one convex box per centerline segment on each edge, 0.9 m high and 0.2 m thick, sunk 0.1 m into the deck and overlapping the next box by 0.1 m, wherever the road is higher than `rail_min_height` (0.1 m, below the wheel boxes' clearance, so no deck edge can catch a wheel). They are drawn with a MultiMesh of the same boxes. Their friction is low (`rail_friction` 0.1) so a car scrapes along. Convex boxes push a car back sideways; thin triangle walls let it sink in and could give it the top face's upward normal.
 - **Pillars**: cylinders of 0.6 m radius every `pillar_spacing` (30 m) where the road is higher than 1.5 m, skipped within 9 m (half the deck plus 2 m) of the road passing underneath. They have collision.
 - **Ground**: a grass field (the grid shader in greens) 600 m larger than the eight, 2 cm below the road.
 - **Triangle winding**: Godot's front faces are clockwise. `_triangle` orders each triangle from the normals it is given, so geometry code only has to provide the right normals.
 - **Road shader**: UV.x is the lateral offset from the centerline in meters, UV.y the distance along the lap. It paints asphalt, white edge lines (0.25 m) inside the road edges, the concrete shoulder, and a checkered start line (0.5 m squares over 1.5 m).
-- **API**: `point_at(s)`, `tangent_at(s)`, `spawn_transform(s)` (on the centerline, facing the direction of travel), `nearest_s(position)` and `spawn_near(position)` (a linear search over the samples, used for resets only).
+- **API**: `point_at(s)`, `tangent_at(s)`, `spawn_transform(s)` (on the centerline, facing the direction of travel), `nearest_s(position, hint, window)` (without a hint, a search over all samples; with a recent result as hint, only the samples within `window`, 60 m by default: cheap enough for every frame, and it stays on the right pass at the crossing), and `spawn_near(position)` (used for resets).
+
+## Lap timing
+
+`track/lap_timer.gd` (`LapTimer`) follows a car's distance along the lap every physics step. A lap counts when the car crosses the start line forward (the distance wraps from the end of the lap to its start) after covering `MIN_COVERAGE` (90 %) of the lap since the last crossing; the first crossing starts the timing, as the car spawns 8 m behind the line. A move longer than `JUMP` (30 m) in one step is a reset: the lap under way is still timed but marked void, and not kept as last or best.
+
+## Race overlay
+
+`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps) and the minimap in the bottom right one (300 × 260 px).
+
+`ui/minimap.gd` (`Minimap`, a `Control` that draws itself):
+
+- the road is a polyline of points every 8 m; the stretches higher than 1 m are drawn last with a dark outline, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car;
+- screen x is −world x and screen y is −world z, so the car's left is the screen's left when it heads up;
+- **fixed** mode fits the whole track; **rotating** mode centers the car with its heading up, showing `rotating_range` (450 m) to the edge; M or the D-pad up switches. The rotating map is clipped to its frame (`clip_contents`).
+
+## Computer driver
+
+`drivers/track_driver.gd` (`TrackDriver`), with `--driver=ai`, laps the track; it is the starting point of the AI opponent.
+
+- **Steering**: pure pursuit towards the centerline point `AIM_BASE` (8 m) + `AIM_TIME` (0.5 s) of travel ahead.
+- **Speed**: probes the centerline radius every `PROBE_STEP` (10 m) up to the braking distance ahead. Each probe allows `√(CORNER_GRIP × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × BRAKING × d)` now (18 m/s²), capped at 85 m/s. Over the target speed it brakes in proportion to the excess.
+- **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
+- It laps in 35.8 s (38.7 s for the first lap, from a standing start).
 
 ## Checks
 
@@ -183,22 +216,26 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --autotest
 ```
 
-`AutotestDriver` drives on the flat test ground: settle, full throttle for 30 s (lifting to 0.6 when the driven wheels slip beyond 0.12, as a driver would), full braking to a stop, 3 s at rest, then a steady circle at 90 km/h with a fixed steering of 0.25 for 20 s. `--trace` prints the telemetry every second. It exits with code 1 when a check fails:
+`AutotestDriver` drives on the flat test ground: settle, full throttle for 30 s, full braking to a stop, 3 s at rest, then a steady circle at 90 km/h with a fixed steering of 0.25 for 20 s. Like a driver, it doses the pedals: it eases off at 6 travels per second while the driven wheels spin or a wheel locks beyond a slip ratio of 0.12, and presses again at 3 per second. `--trace` prints the telemetry every second. It exits with code 1 when a check fails:
 
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.55 s (0–200 km/h: 5.24 s) |
-| Top speed after 30 s | 290–350 km/h | 305 km/h, sixth gear |
-| Braking from top speed | within 150 m | 125.7 m, 3.85 s |
+| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.27 s) |
+| Top speed after 30 s | 290–350 km/h | 308 km/h, sixth gear |
+| Braking from top speed | within 150 m | 122.8 m, 3.78 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
-| Circle at 90 km/h | above 1.2 g | 1.51 g |
-| No spin in the circle | sideslip below 10° | 0.22° |
+| Circle at 90 km/h | above 1.2 g | 1.52 g |
+| No spin in the circle | sideslip below 10° | 0.84° |
 
 ### Renders
 
 `--write-movie <dir>/frame.png --quit-after <frames>` records frames without a player, which is how views are checked: for example `godot --path game --fixed-fps 60 --write-movie frames/f.png --quit-after 60 -- --camera=cockpit --spawn=1080` shows the cockpit on the bridge ramp.
 
-### Scripted laps
+### Scenario scripts
 
-A pure-pursuit driver (steering towards a point 8 m + 0.5 s ahead on the centerline, target speed from the curvature ahead) ran two laps of the eight: 42.1 s from a standing start, then 37.2 s, top speed 276 km/h, at most 2.5 m from the centerline, vertical speed at most 3.2 m/s on the ramps, and all four wheels loaded throughout (at least 940 N). That driver was a one-off check, kept out of the repository; it is the natural starting point of the AI opponent.
+One-off checks are written as SceneTree scripts outside the repository, run with `godot --headless --path game --fixed-fps 240 -s <script>`; they instantiate a scene and drive the car from `physics_frame`. Last results:
+
+- **Guard rail**: the car thrown at the bridge rail at 5°, 15°, 30° and 60°, 150 km/h, rises at most 5 cm above the road and scrapes along (before the fixes: up to 68 m).
+- **Low-speed corners**: from 40 km/h, the steering ramped to 30 % or full lock with a fixed throttle. At a third of the throttle the car holds (sideslip below 7°). At half throttle it lets go only once its speed has climbed past the grip limit of the turn. At full throttle it spins out, as a traction-limited car does.
+- **Laps**: a pure-pursuit driver (`TrackDriver` before its pedal dosing) laps without leaving the road (at most 2.7 m from the centerline), vertical speed at most 3.2 m/s on the ramps, all four wheels loaded throughout.

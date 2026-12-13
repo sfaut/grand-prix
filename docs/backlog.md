@@ -9,6 +9,8 @@ Ideas and requests set aside for later. Each entry says what is wanted and, when
 
 ## Driving aids
 
+To build once the base physics model is right: the car must first drive well without them.
+
 Arcade aids, each one switchable on or off (from a menu, and from a key or button while driving):
 
 - **Traction control**: cuts the throttle when a driven wheel spins beyond a slip ratio threshold (the autotest driver already does a crude version: throttle 0.6 above 0.12 slip).
@@ -20,4 +22,4 @@ Each aid needs visual feedback when it acts: an indicator on the HUD that lights
 
 ## Racing
 
-- **AI opponent**: a car driven along the racing line of the circuit, after the circuit itself is in place.
+- **AI opponent**: a second car on the circuit, driven by `TrackDriver` (which already laps the track along its centerline, see [implementation.md](implementation.md#computer-driver)); then a racing line instead of the centerline, and avoiding the other car.

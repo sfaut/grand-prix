@@ -42,7 +42,7 @@ Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the brow
 godot --path game
 ```
 
-The main scene is a figure-eight test circuit (1.9 km, one straight crossing over the other on a 7 m bridge) with the drivable prototype car. User arguments: `-- --spawn=<m>` starts that far along the lap (the bridge top is at 1122 m), `-- --camera=cockpit` starts in the cockpit view. `scenes/test_ground.tscn` is a flat, endless grid.
+The main scene is a figure-eight test circuit (1.9 km, one straight crossing over the other on a 7 m bridge) with the drivable prototype car. User arguments: `-- --spawn=<m>` starts that far along the lap (the bridge top is at 1122 m), `-- --camera=cockpit` starts in the cockpit view, `-- --driver=ai` lets the computer drive. The overlay shows the lap times and a minimap. `scenes/test_ground.tscn` is a flat, endless grid.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -52,6 +52,7 @@ The main scene is a figure-eight test circuit (1.9 km, one straight crossing ove
 | Reset the car on the road nearby | R | Start |
 | Chase or cockpit camera | C | Y |
 | Telemetry overlay | F3 / T | Back |
+| Minimap fixed or rotating | M | D-pad up |
 
 On the flat test ground, a scripted driver checks the physics without a window (acceleration, top speed, braking, rest, steady circle); it exits with code 1 when a check fails, and `--trace` prints the telemetry every second:
 
