@@ -277,6 +277,7 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 		if not w.contact:
 			w.spin = _apply_brake(w.spin + delta * torque / wheel_inertia, brake_torque * delta / wheel_inertia)
 			w.slip_ratio = 0.0
+			w.slip_speed = 0.0
 			w.slip_angle = 0.0
 			w.tyre_force = Vector2.ZERO
 			continue
@@ -302,6 +303,7 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 
 		w.slip_ratio = (w.spin * w.radius - vx) / reference
 		w.slip_angle = atan(slip_tan)
+		w.slip_speed = Vector2(w.spin * w.radius - vx, vy).length()
 		w.tyre_force = TyreModel.force(w.slip_ratio, slip_tan, w.load, w.width, setup)
 		var total := forward * w.tyre_force.x + lateral * w.tyre_force.y + up * w.load
 		apply_force(total, w.contact_point - xf.origin)

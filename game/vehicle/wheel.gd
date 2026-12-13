@@ -58,5 +58,8 @@ var steer_angle := 0.0
 var slip_ratio := 0.0
 ## Slip angle, in rad.
 var slip_angle := 0.0
+## Speed at which the contact patch slides over the ground, in m/s (wheelspin,
+## lock and sideways slide together): drives the tyre smoke and squeal.
+var slip_speed := 0.0
 ## Tyre force: x along the heading, y sideways, in N.
 var tyre_force := Vector2.ZERO
