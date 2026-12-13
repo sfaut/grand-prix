@@ -2,7 +2,8 @@ class_name AutotestDriver
 extends Node
 ## Scripted driver that checks the car's behavior and prints a report.
 ##
-## Run headless with: godot --headless --path game --fixed-fps 240 -- --autotest
+## Run headless on the flat test ground with:
+## godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --autotest
 ## Add "--trace" to print the telemetry every second.
 ## Phases: settle at rest, full throttle in a straight line (lifting when the
 ## rear wheels spin, as a driver would), full braking, rest, then a steady
