@@ -9,6 +9,8 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 ## Documents
 
 - [Game design document](docs/game-design.md) (v0.1). The original French version, with two extra diagrams, is a [Claude Doc](https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8).
+- [Implementation notes](docs/implementation.md): how each system works, its conventions and tuning values.
+- [Backlog](docs/backlog.md): features set aside for later.
 - [Exploration summary](docs/exploration-summary.md), in French: decisions, open questions and next steps from the exploration phase.
 
 ## Layout
@@ -17,6 +19,8 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 .
 ├── docs/
 │   ├── game-design.md      Game design document
+│   ├── implementation.md   Implementation notes
+│   ├── backlog.md          Deferred features
 │   └── exploration-summary.md
 ├── game/                   Godot 4 project (GDScript, Compatibility renderer)
 │   ├── assets/cars/        Cars exported by the configurator (.glb)
