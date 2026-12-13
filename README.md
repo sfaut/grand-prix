@@ -30,7 +30,7 @@ A driver's career in an alternate-reality F1: a championship where teams follow 
 
 ## Game
 
-Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the browser export. The car physics will be custom (Godot's physics only handles collisions), at a fixed 240 Hz step. Open `game/project.godot` in Godot, or run it from the command line:
+Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the browser export. The car physics is custom (Godot's physics engine, Jolt, only integrates the body and handles collisions), at a fixed 240 Hz step. Open `game/project.godot` in Godot, or run it from the command line:
 
 ```sh
 godot --path game
