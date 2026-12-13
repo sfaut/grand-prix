@@ -1,461 +1,461 @@
 # Grand Prix — Game design document (v0.1)
 
-13 décembre 2026 · Sébastien
+December 13, 2026 · Sébastien
 
-> Export Markdown de la Claude Doc, qui reste la version de référence : https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8
+> English translation of the original French Claude Doc, which also holds two diagrams missing here: https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8
 
-## Vision et piliers
+## Vision and pillars
 
-Grand Prix (titre de travail) est un jeu de course de monoplaces original : une carrière de pilote qui commence dans une petite écurie et se termine, si le joueur le mérite, au volant de la meilleure voiture du plateau. L'esprit vient des jeux de F1 du début des années 90 (carrière, rivalités, sensation de vitesse) et de la 3D polygonale lisible de l'époque, sans reprendre aucun nom, circuit, personnage, visuel ni musique existant.
+Grand Prix (working title) is an original single-seater racing game: a driver's career that starts in a small team and ends, if the player earns it, behind the wheel of the best car on the grid. The spirit comes from early-90s F1 games (career, rivalries, sense of speed) and the readable polygonal 3D of that era, without reusing any existing name, track, character, visual or music.
 
-Cinq piliers guident chaque décision :
+Five pillars guide every decision:
 
-1. **La vitesse se ressent.** Caméra basse, bruit de moteur qui monte, décor qui défile, 60 images par seconde minimum.
-2. **Le volant se mérite.** On ne choisit pas sa voiture, on la gagne en battant des rivaux et en signant avec de meilleures écuries.
-3. **Deux profondeurs, un seul jeu.** Le mode arcade se prend en main en 30 secondes ; le mode simulation ajoute pneus, carburant, stands, réglages et dégâts sans changer de jeu.
-4. **Lisible avant d'être beau.** 3D low-poly à aplats de couleurs : chaque voiture, virage et panneau se lit d'un coup d'œil, même sur l'écran portable de la Switch.
-5. **On joue à plusieurs.** Écran partagé en local et courses en ligne, avec classements.
+1. **Speed is felt.** Low camera, rising engine sound, scenery rushing by, 60 frames per second minimum.
+2. **The seat is earned.** You don't pick your car, you win it by beating rivals and signing with better teams.
+3. **Two depths, one game.** Arcade mode is picked up in 30 seconds; simulation mode adds tyres, fuel, pit stops, setup and damage without changing games.
+4. **Readable before beautiful.** Low-poly 3D with flat colors: every car, corner and sign reads at a glance, even on the Switch's handheld screen.
+5. **Play together.** Local split screen and online races, with leaderboards.
 
-**Public visé (hypothèse) :** joueurs de 25 à 50 ans nostalgiques des courses arcade, et amateurs de F1 qui veulent de la stratégie sans la complexité d'une simulation officielle.
+**Target audience (assumption):** players aged 25 to 50 nostalgic for arcade racers, and F1 fans who want strategy without the complexity of an official simulation.
 
 ### Inspirations
 
-Ces jeux inspirent l'esprit et des mécaniques, jamais les noms, circuits, pilotes, visuels ou sons.
+These games inspire the spirit and some mechanics, never the names, tracks, drivers, visuals or sounds.
 
-| Jeu | Ce qu'on en retient |
+| Game | What we keep |
 | --- | --- |
-| Super Monaco GP | Carrière, duels contre des rivaux, transferts vers de meilleures écuries, sensation de vitesse |
-| Formula One Grand Prix | Simulation fidèle, réglages détaillés, aides au pilotage activables une par une, arrêts au stand et stratégie |
-| Virtua Racing | 3D polygonale lisible, choix de caméras, nervosité arcade |
-| Horizon Chase Turbo | Hommage rétro modernisé : couleurs vives, décors stylisés très lisibles, sensation de vitesse, prise en main immédiate, écran partagé |
+| Super Monaco GP | Career, duels against rivals, moves to better teams, sense of speed |
+| Formula One Grand Prix | Faithful simulation, detailed setup, driving aids switchable one by one, pit stops and strategy |
+| Virtua Racing | Readable polygonal 3D, camera choice, arcade punch |
+| Horizon Chase Turbo | Modernized retro homage: bright colors, very readable stylized scenery, sense of speed, instant pick-up, split screen |
 
-La liste reste ouverte.
+The list remains open.
 
-## Univers : une F1 d'une réalité alternative
+## Setting: F1 in an alternate reality
 
-Le jeu se déroule dans une réalité alternative où l'équivalent de la F1, le championnat du Grand Prix (titre de travail), a gardé un règlement technique ouvert. Les écuries y défendent des philosophies très différentes, inspirées de solutions qui ont réellement existé ou été essayées en course automobile.
+The game takes place in an alternate reality where the equivalent of F1, the Grand Prix championship (working title), kept open technical regulations. Teams defend very different philosophies, inspired by solutions that really existed or were tried in motor racing.
 
-### Un règlement qui fixe des limites, pas des solutions
+### Regulations that set limits, not solutions
 
-La Commission du Grand Prix, instance fictive, impose une masse minimale, un débit maximal de carburant, des dimensions maximales et des normes de sécurité. Tout le reste est libre : nombre de roues, suralimentation, transmission, aérodynamique. Pour équilibrer le plateau, la Commission ajuste chaque saison quelques paramètres, par exemple +15 kg pour la transmission intégrale ou un débit réduit pour la turbine. Elle peut aussi interdire une solution jugée dangereuse.
+The Grand Prix Commission, a fictional body, enforces a minimum weight, a maximum fuel flow, maximum dimensions and safety standards. Everything else is free: number of wheels, forced induction, drivetrain, aerodynamics. To balance the field, the Commission adjusts a few parameters each season, for example +15 kg for all-wheel drive or a reduced flow for the turbine. It can also ban a solution deemed dangerous.
 
-### Technologies inspirées du réel
+### Technologies inspired by real ones
 
-| Technologie | Inspiration réelle | Avantage | Contrepartie |
+| Technology | Real inspiration | Advantage | Drawback |
 | --- | --- | --- | --- |
-| Six roues | Monoplace à quatre petites roues avant des années 70 | Plus de surface de freinage et d'adhérence à l'avant | Masse, usure des petits pneus |
-| Turbocompresseur | Moteurs turbo des années 80 | Puissance élevée | Temps de réponse, consommation, fiabilité |
-| Effet de sol à jupes | Voitures-ailes de la fin des années 70 | Appui énorme sans traînée | Perte d'appui brutale si la voiture se soulève |
-| Transmission intégrale | Essais de quatre roues motrices de la fin des années 60 | Motricité, surtout sous la pluie | Masse, sous-virage, complexité |
-| Turbine à gaz | Monoplaces à turbine essayées en course à la fin des années 60 | Puissance très douce, fiabilité | Temps de réponse énorme, consommation |
-| Boîte à variation continue | Boîte testée en F1 au début des années 90 | Moteur toujours à son meilleur régime | Vitesse de pointe limitée, son monotone |
-| Moteur V12 | Moteurs atmosphériques de grande cylindrée | Puissance linéaire, son | Masse, consommation |
+| Six wheels | 1970s single-seater with four small front wheels | More braking surface and front grip | Weight, wear of the small tyres |
+| Turbocharger | 1980s turbo engines | High power | Lag, fuel consumption, reliability |
+| Ground effect with skirts | Late-1970s wing cars | Huge downforce without drag | Sudden loss of downforce if the car lifts |
+| All-wheel drive | Late-1960s four-wheel-drive experiments | Traction, especially in the rain | Weight, understeer, complexity |
+| Gas turbine | Turbine single-seaters raced in the late 1960s | Very smooth power, reliability | Huge lag, fuel consumption |
+| Continuously variable transmission | Gearbox tested in F1 in the early 1990s | Engine always at its best rpm | Limited top speed, monotonous sound |
+| V12 engine | Large naturally aspirated engines | Linear power, sound | Weight, fuel consumption |
 
-### Le ton
+### Tone
 
-L'univers reste sérieux : chaque technologie obéit à la même physique que les autres, avec des avantages et des défauts réalistes, sans bonus magique ni gadget. L'originalité vient de l'histoire alternative et des choix techniques, pas d'effets fantaisistes. L'humour reste dans le décor et les clichés nationaux, jamais dans la conduite.
+The world stays serious: every technology obeys the same physics as the others, with realistic strengths and weaknesses, no magic bonus and no gadget. Originality comes from the alternate history and the technical choices, not from fantasy effects. Humor stays in the scenery and national clichés, never in the driving.
 
-## Carrière : championnat, rivaux et transferts
+## Career: championship, rivals and transfers
 
-Le joueur gagne sa place dans les meilleures écuries en battant, course après course, des rivaux désignés ; c'est le cœur du jeu.
+The player earns a seat in the best teams by beating designated rivals, race after race; this is the heart of the game.
 
-### Structure d'une saison
+### Season structure
 
-- **16 manches** par saison (hypothèse ; 8 en mode « saison courte »), sur 16 circuits fictifs.
-- Chaque week-end : essais libres (optionnels), qualifications, course. 28 pilotes sont engagés mais 22 seulement prennent le départ : les 6 plus lents des qualifications ne sont pas qualifiés. Pour un joueur qui débute en fond de grille, se qualifier est déjà un objectif. En arcade, les qualifications se résument à un tour lancé.
-- Barème de points sur les 10 premiers, plus 1 point pour le meilleur tour. Championnat pilotes et championnat constructeurs.
-- La carrière dure autant de saisons que le joueur veut ; un « titre » est l'objectif, pas une fin obligatoire.
+- **16 rounds** per season (assumption; 8 in "short season" mode), on 16 fictional tracks.
+- Each weekend: free practice (optional), qualifying, race. 28 drivers are entered but only 22 start: the 6 slowest in qualifying fail to qualify. For a player starting at the back of the grid, qualifying is already a goal. In arcade, qualifying comes down to one flying lap.
+- Points for the top 10, plus 1 point for the fastest lap. Drivers' and constructors' championships.
+- The career lasts as many seasons as the player wants; a "title" is the goal, not a mandatory ending.
 
-### Rivaux
+### Rivals
 
-Avant chaque course, le joueur peut défier un pilote mieux classé. Battre son rival plusieurs fois (par exemple 2 courses sur 3) lui fait gagner sa réputation et peut lui ouvrir le baquet de ce rival. Perdre trop souvent contre un pilote d'une petite écurie fait baisser sa cote. Les rivaux ont un caractère (agressif, régulier, sous pression…) qui change leur comportement en piste.
+Before each race, the player can challenge a better-ranked driver. Beating that rival several times (for example 2 races out of 3) builds reputation and can open up the rival's seat. Losing too often to a driver from a small team lowers the player's standing. Rivals have a personality (aggressive, consistent, cracks under pressure…) that changes their behavior on track.
 
-### Réputation et offres de contrat
+### Reputation and contract offers
 
-- **Réputation** (0 à 100) : monte avec les résultats, les victoires en duel, les dépassements propres ; baisse avec les abandons, les accrochages provoqués, les défaites contre plus petit que soi.
-- **Fenêtres de transfert** : à mi-saison et en fin de saison. Les écuries dont le niveau d'exigence est inférieur à la réputation du joueur font une offre (durée, statut premier ou second pilote, objectifs).
-- **Objectifs d'écurie** : chaque contrat fixe un objectif (« finir dans les points 6 fois »). Ne pas le tenir peut entraîner un renvoi vers une écurie plus faible.
-- **Coéquipier** : premier adversaire à battre, il détermine le statut de premier pilote et l'accès aux meilleures évolutions.
+- **Reputation** (0 to 100): rises with results, duel wins and clean overtakes; drops with retirements, caused collisions and defeats against smaller teams.
+- **Transfer windows**: mid-season and end of season. Teams whose requirement is below the player's reputation make an offer (length, first or second driver status, objectives).
+- **Team objectives**: each contract sets a goal ("finish in the points 6 times"). Missing it can mean being sent back to a weaker team.
+- **Teammate**: first opponent to beat, decides first-driver status and access to the best upgrades.
 
-### Développement de la voiture
+### Car development
 
-Chaque écurie a un niveau par domaine : moteur, châssis, aérodynamique, fiabilité, stands. Les points du championnat constructeurs alimentent un budget qui fait évoluer la voiture entre les courses. Ce développement est automatique : le joueur est pilote, il ne gère pas l'écurie. Changer d'écurie reste le moyen le plus rapide d'avoir une meilleure voiture ; faire progresser une petite écurie est un défi pour les joueurs fidèles.
+Each team has a level per area: engine, chassis, aerodynamics, reliability, pit crew. Constructors' championship points feed a budget that upgrades the car between races. This development is automatic: the player is a driver, not a team manager. Changing teams remains the fastest way to get a better car; lifting a small team is a challenge for loyal players.
 
-### Fin de carrière (hypothèse)
+### End of career (assumption)
 
-Pas de vieillissement du pilote dans la v1. Un mode « Légende » après le premier titre propose de recommencer en bas de la grille avec un bonus cosmétique.
+No driver aging in v1. A "Legend" mode after the first title offers to start again at the back of the grid with a cosmetic bonus.
 
-## Modes de jeu
+## Game modes
 
-Arcade et simulation sont deux réglages du même moteur de jeu : la carrière, les circuits et le multijoueur existent dans les deux. Le joueur choisit son niveau au début de la carrière et peut activer chaque système séparément (mode « Personnalisé »).
+Arcade and simulation are two settings of the same game engine: career, tracks and multiplayer exist in both. The player picks a level at the start of the career and can toggle each system separately ("Custom" mode).
 
-| Système | Arcade | Simulation |
+| System | Arcade | Simulation |
 | --- | --- | --- |
-| Aides au pilotage | Freinage et anti-patinage actifs, trajectoire idéale affichée | Désactivées par défaut, activables une par une |
-| Boîte de vitesses | Automatique | Manuelle (palettes), automatique possible |
-| Usure des pneus | Non | Oui, selon gomme, style et température |
-| Carburant et poids | Non, réservoir infini | Oui, la voiture s'allège en brûlant le carburant |
-| Arrêts au stand | Non (sauf réparation légère) | Oui : pneus, carburant, aileron avant |
-| Réglages de la voiture | 3 préréglages (vitesse, équilibre, appui) | Réglages complets (voir plus bas) |
-| Dégâts | Visuels, sans effet durable | Mécaniques et persistants, abandon possible |
-| Collisions | Pardonnantes, retour en piste rapide | Physiques, pénalités de course |
-| Longueur de course | 5 tours (réglable) | 25 %, 50 % ou 100 % de la distance |
-| Météo | Visuelle | Influence l'adhérence et le choix des pneus |
+| Driving aids | ABS and traction control on, racing line shown | Off by default, switchable one by one |
+| Gearbox | Automatic | Manual (paddles), automatic possible |
+| Tyre wear | No | Yes, depending on compound, style and temperature |
+| Fuel and weight | No, infinite tank | Yes, the car gets lighter as it burns fuel |
+| Pit stops | No (except light repairs) | Yes: tyres, fuel, front wing |
+| Car setup | 3 presets (speed, balance, downforce) | Full setup (see below) |
+| Damage | Visual, no lasting effect | Mechanical and persistent, retirement possible |
+| Collisions | Forgiving, quick return to track | Physical, race penalties |
+| Race length | 5 laps (adjustable) | 25%, 50% or 100% distance |
+| Weather | Visual | Affects grip and tyre choice |
 
-### Autres modes
+### Other modes
 
-- **Course rapide** : un circuit, une écurie, on roule.
-- **Entraînement** : séance libre aux règles de la simulation (pneus, carburant, dégâts), avec rembobinage illimité. On y travaille ses trajectoires, ses points de freinage et ses réglages avant un week-end de carrière : télémétrie du tour, comparaison avec son meilleur tour ou un fantôme, réglages modifiables sans repasser par le stand.
-- **Contre-la-montre** : fantôme du meilleur tour, classements en ligne par circuit.
-- **Championnat libre** : une saison sans progression, avec l'écurie de son choix.
-- **Défis** (hypothèse, après la v1) : scénarios courts, par exemple « gagner avec un pneu crevé au dernier tour ».
+- **Quick race**: one track, one team, drive.
+- **Practice**: free session under simulation rules (tyres, fuel, damage), with unlimited rewind. Work on lines, braking points and setup before a career weekend: lap telemetry, comparison with your best lap or a ghost, setup changes without going back to the pits.
+- **Time trial**: ghost of the best lap, online leaderboards per track.
+- **Free championship**: a season without progression, with the team of your choice.
+- **Challenges** (assumption, after v1): short scenarios, for example "win with a puncture on the last lap".
 
-### Options de course
+### Race options
 
-- **Répartition des performances** : plateau réaliste (les écuries de tête devant), toutes les voitures égales, ou niveaux tirés au hasard. L'option « égales » sert aussi aux parties en ligne équitables.
-- **Temps accéléré** pendant les séances d'essais et de qualifications, pour sauter les moments où le joueur est au stand.
-- **Après un abandon**, au choix : simuler la fin de course en accéléré, ou la regarder depuis le cockpit d'un autre pilote.
+- **Performance spread**: realistic field (top teams ahead), all cars equal, or random levels. The "equal" option also serves fair online races.
+- **Accelerated time** during practice and qualifying sessions, to skip the moments the player sits in the pits.
+- **After a retirement**, either: simulate the end of the race at high speed, or watch it from another driver's cockpit.
 
-### Multijoueur
+### Multiplayer
 
-- **Local** : écran partagé à 2 joueurs sur toutes les plateformes, 4 joueurs sur PC et consoles de salon (hypothèse à valider selon les performances Switch). Autre option locale, à tour de rôle sur une seule machine : chaque joueur pilote sa voiture pendant un nombre de tours défini, puis l'IA prend le relais pendant qu'un autre joueur conduit ; en qualifications, chacun passe à son tour.
-- **En ligne** : courses jusqu'à 12 pilotes humains, complétées par l'IA pour remplir une grille de 22. Salons privés avec code, et parties rapides classées.
-- **Championnat entre amis** : une saison asynchrone ou par soirées, résultats stockés côté serveur.
-- **Cross-play** : souhaité entre PC, Mac et navigateur ; avec les consoles, il dépend des règles de chaque fabricant (à confirmer).
+- **Local**: 2-player split screen on every platform, 4 players on PC and home consoles (assumption to validate against Switch performance). Another local option, taking turns on a single machine: each player drives their car for a set number of laps, then the AI takes over while another player drives; in qualifying, everyone takes their turn.
+- **Online**: races with up to 12 human drivers, filled up by the AI to a 22-car grid. Private lobbies with a code, and ranked quick matches.
+- **Championship with friends**: an asynchronous season or one played over evenings, results stored server-side.
+- **Cross-play**: wanted between PC, Mac and browser; with consoles, it depends on each manufacturer's rules (to be confirmed).
 
-| Plateforme | Local (écran partagé) | En ligne, pour le joueur | En ligne, pour le studio |
+| Platform | Local (split screen) | Online, for the player | Online, for the studio |
 | --- | --- | --- | --- |
-| PC, Mac, Linux | Gratuit | Gratuit | Nos serveurs ; services Steam optionnels (amis, invitations) |
-| Navigateur | Gratuit | Gratuit | WebSocket ou WebRTC vers nos serveurs |
-| Switch | Gratuit | Abonnement Nintendo Switch Online (environ 20 $ par an) | Services Nintendo obligatoires, certification |
-| PS5 | Gratuit | PS Plus Essential (environ 80 $ par an) pour un jeu payant | Services PlayStation obligatoires, certification |
-| Xbox | Gratuit | Abonnement Game Pass d'entrée de gamme (environ 60 $ par an) pour un jeu payant | Services Xbox obligatoires, certification |
+| PC, Mac, Linux | Free | Free | Our servers; optional Steam services (friends, invites) |
+| Browser | Free | Free | WebSocket or WebRTC to our servers |
+| Switch | Free | Nintendo Switch Online subscription (about $20 a year) | Mandatory Nintendo services, certification |
+| PS5 | Free | PS Plus Essential (about $80 a year) for a paid game | Mandatory PlayStation services, certification |
+| Xbox | Free | Entry-level Game Pass subscription (about $60 a year) for a paid game | Mandatory Xbox services, certification |
 
-Sur consoles, un jeu gratuit (free-to-play) échappe en général à l'abonnement. Le cross-play est aujourd'hui accepté par les trois fabricants, à condition de respecter leurs règles (comptes, amis, contrôle parental). Prix relevés en [février 2026](https://www.vice.com/en/article/ps-plus-xbox-game-pass-and-nintendo-switch-online-compared-prices-perks-and-the-best-deals/), à revérifier avant la sortie.
+On consoles, a free-to-play game usually escapes the subscription. Cross-play is now accepted by all three manufacturers, provided their rules are followed (accounts, friends, parental controls). Prices taken in [February 2026](https://www.vice.com/en/article/ps-plus-xbox-game-pass-and-nintendo-switch-online-compared-prices-perks-and-the-best-deals/), to check again before release.
 
-## Conduite et systèmes de simulation
+## Driving and simulation systems
 
-La physique vise le « crédible et jouable » : une voiture qui réagit au poids, aux pneus et à l'appui, sans la complexité d'une simulation professionnelle. Tous les chiffres ci-dessous sont des hypothèses de départ, à régler en test.
+The physics aims for "believable and playable": a car that reacts to weight, tyres and downforce, without the complexity of a professional simulator. All figures below are starting assumptions, to tune in testing.
 
-### Physique du véhicule, priorité du projet
+### Vehicle physics, the project's priority
 
-- Modèle à 4 roues avec transfert de masse (freinage, accélération, virage) et appui aérodynamique qui croît avec la vitesse.
-- Jouable à la manette (priorité, Switch oblige), au clavier et au volant (retour de force sur PC).
-- Aspiration derrière une voiture et perte d'appui dans l'air sale : les dépassements se préparent.
+- 4-wheel model with weight transfer (braking, acceleration, cornering) and aerodynamic downforce growing with speed.
+- Playable with a gamepad (priority, because of the Switch), keyboard and wheel (force feedback on PC).
+- Slipstream behind a car and loss of downforce in dirty air: overtakes have to be set up.
 
-Une seule physique sert les deux modes : l'arcade ne simplifie pas les lois, elle ajoute des aides (anti-blocage, anti-patinage, stabilité, braquage assisté). La voiture se comporte donc pareil partout, et un joueur arcade qui retire ses aides découvre la simulation sans changer de jeu.
+A single physics model serves both modes: arcade doesn't simplify the laws, it adds aids (ABS, traction control, stability, assisted steering). The car therefore behaves the same everywhere, and an arcade player who removes the aids discovers the simulation without changing games.
 
-> *Schéma « un pas de simulation » (7 étapes, une boucle) : visible dans la [version en ligne](https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8).*
+> *"One simulation step" diagram (7 steps, one loop): see the [online version](https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8).*
 
-Freiner, accélérer ou tourner déplace la masse ; la charge de chaque roue change son adhérence au pas suivant.
+Braking, accelerating or steering shifts the weight; each wheel's load changes its grip at the next step.
 
-**Masse et inertie.** La masse totale additionne la voiture, le pilote et le carburant, chacun à sa position. Le centre de gravité et la répartition avant-arrière bougent quand le réservoir se vide. L'inertie en lacet décide de la vitesse à laquelle la voiture pivote : une six-roues ou une V12, plus longues ou plus lourdes, tournent moins vite.
+**Mass and inertia.** Total mass adds up the car, the driver and the fuel, each at its position. The center of gravity and the front-rear distribution move as the tank empties. Yaw inertia decides how fast the car rotates: a six-wheeler or a V12, longer or heavier, turn in more slowly.
 
-**Transfert de masse.** C'est le cœur du pilotage :
+**Weight transfer.** This is the heart of driving:
 
-- au freinage, la charge passe sur l'avant : l'avant mord, l'arrière s'allège et peut décrocher si l'on braque trop tôt ;
-- à l'accélération, la charge passe sur l'arrière : motricité en hausse, avant plus léger, sous-virage en sortie ;
-- en virage, les roues extérieures se chargent ; les barres anti-roulis répartissent ce report entre l'avant et l'arrière, ce qui règle l'équilibre ;
-- l'ampleur dépend de la hauteur du centre de gravité, de l'empattement et de la voie ; sa vitesse dépend des ressorts et des amortisseurs, simulés roue par roue.
+- under braking, load moves to the front: the front bites, the rear goes light and can let go if you turn in too early;
+- under acceleration, load moves to the rear: more traction, lighter front, understeer on exit;
+- in a corner, the outside wheels load up; anti-roll bars split that transfer between front and rear, which sets the balance;
+- its magnitude depends on the center of gravity height, the wheelbase and the track; its speed depends on springs and dampers, simulated wheel by wheel.
 
-**Pneus.** L'adhérence de chaque pneu dépend de sa charge, de son glissement, de sa température, de son usure, de sa pression et de son carrossage. Elle croît moins vite que la charge : doubler la charge ne double pas l'adhérence, ce qui rend l'équilibre de la voiture décisif. Un pneu partage son adhérence entre freinage, accélération et virage : freiner fort en braquant fait sortir de la limite. Modèle visé : une courbe de pneu simplifiée de type Pacejka, réglée par gomme.
+**Tyres.** Each tyre's grip depends on its load, slip, temperature, wear, pressure and camber. It grows more slowly than the load: doubling the load doesn't double the grip, which makes the car's balance decisive. A tyre shares its grip between braking, accelerating and cornering: braking hard while steering takes you over the limit. Target model: a simplified Pacejka-style tyre curve, tuned per compound.
 
-**Transmission.** Courbe de couple par moteur, temps de réponse du turbo ou de la turbine, boîte de vitesses et différentiel autobloquant réglable. Trois architectures existent :
+**Drivetrain.** Torque curve per engine, turbo or turbine lag, gearbox and adjustable limited-slip differential. Three layouts exist:
 
-- **propulsion** (la plupart des écuries) : survirage possible en sortie de virage, pneus arrière sollicités ;
-- **intégrale** : couple réparti entre les deux essieux, motricité supérieure sous la pluie, mais masse en plus et sous-virage ;
-- **traction avant** : écartée, car irréaliste sur une monoplace de cette puissance ; l'univers peut le mentionner comme un échec historique.
+- **rear-wheel drive** (most teams): possible oversteer on corner exit, rear tyres worked hard;
+- **all-wheel drive**: torque split between both axles, better traction in the rain, but extra weight and understeer;
+- **front-wheel drive**: ruled out, unrealistic on a single-seater with this much power; the setting can mention it as a historical failure.
 
-**Aérodynamique.** Appui et traînée croissent avec le carré de la vitesse, avec une répartition avant-arrière réglable par les ailerons. L'effet de sol dépend de la hauteur de caisse et du tangage : au freinage, le nez plonge et l'appui change. Derrière une autre voiture, l'aspiration réduit la traînée mais l'air perturbé réduit l'appui.
+**Aerodynamics.** Downforce and drag grow with the square of speed, with a front-rear balance adjusted by the wings. Ground effect depends on ride height and pitch: under braking, the nose dives and downforce changes. Behind another car, the slipstream reduces drag but the turbulent air reduces downforce.
 
-**Freins.** Répartition avant-arrière réglable, température des disques (freins froids ou surchauffés moins efficaces), blocage de roue avec méplat. Pas d'anti-blocage en simulation.
+**Brakes.** Adjustable front-rear bias, disc temperature (cold or overheated brakes work less well), wheel lock-up with flat spots. No ABS in simulation.
 
-**Piste et suspension.** Bosses, vibreurs et compressions sont modélisés ; une voiture trop basse touche le sol et perd de l'appui ou casse. Les traces de gomme et la pluie changent l'adhérence locale.
+**Track and suspension.** Bumps, kerbs and compressions are modeled; a car set too low bottoms out and loses downforce or breaks. Rubber and rain change local grip.
 
-**Adhérence par zone.** Chaque portion de circuit a son revêtement : asphalte lisse, bosselé, raccords de chaussée en ville, peinture glissante sous la pluie. Cette adhérence de base s'ajoute aux traces de gomme.
+**Grip by zone.** Each section of a track has its own surface: smooth asphalt, bumpy, road joints in street circuits, slippery paint in the rain. This base grip adds to the rubbered-in line.
 
-**Pneus sales.** Après un passage dans l'herbe, le gravier ou sur un vibreur sale, les pneus perdent de l'adhérence pendant quelques virages, le temps que la gomme se nettoie. Une sortie de piste coûte donc plus que le temps perdu sur le moment.
+**Dirty tyres.** After a trip through grass, gravel or over a dirty kerb, the tyres lose grip for a few corners, until the rubber cleans up. A trip off track therefore costs more than the time lost at that moment.
 
-**Moteur.** Le surrégime use le moteur en simulation : rater ses passages de rapports ou rétrograder trop tôt réduit sa durée de vie, jusqu'à la casse.
+**Engine.** Over-revving wears the engine in simulation: missed shifts or downshifting too early shorten its life, up to failure.
 
-### Sous-virage et survirage
+### Understeer and oversteer
 
-L'équilibre de la voiture se résume à une question : quel essieu atteint sa limite d'adhérence le premier ?
+The car's balance comes down to one question: which axle reaches its grip limit first?
 
-- **Sous-virage** : l'avant glisse le premier. La voiture « tire tout droit », le volant semble léger, on braque plus sans que la voiture tourne davantage.
-- **Survirage** : l'arrière glisse le premier. L'arrière part vers l'extérieur, la voiture pivote et il faut contre-braquer ; sans correction, c'est le tête-à-queue.
+- **Understeer**: the front slides first. The car "pushes straight on", the steering feels light, adding lock doesn't make the car turn more.
+- **Oversteer**: the rear slides first. The rear steps out, the car rotates and needs countersteer; without correction, it spins.
 
-Les causes viennent toutes de la physique décrite plus haut :
+The causes all come from the physics described above:
 
-| Cause | Tend vers le sous-virage | Tend vers le survirage |
+| Cause | Tends to understeer | Tends to oversteer |
 | --- | --- | --- |
-| Transfert de masse | Accélérer en virage (l'avant s'allège) | Freiner en braquant, lever le pied en courbe (l'arrière s'allège) |
-| Aérodynamique | Trop d'appui à l'arrière par rapport à l'avant | Trop d'appui à l'avant ; perte d'appui arrière dans l'air perturbé |
-| Barres anti-roulis et ressorts | Avant raide | Arrière raide |
-| Différentiel autobloquant | Très bloqué en entrée de virage | Très bloqué à l'accélération |
-| Pneus | Pneus avant usés, froids ou surchauffés | Pneus arrière usés, froids ou surchauffés |
-| Transmission | Intégrale | Propulsion avec beaucoup de puissance |
-| Carburant | Réservoir plein si le réservoir est en avant du centre | Voiture allégée en fin de course si l'arrière perd de la charge |
+| Weight transfer | Accelerating in a corner (front goes light) | Braking while steering, lifting mid-corner (rear goes light) |
+| Aerodynamics | Too much rear downforce compared with the front | Too much front downforce; loss of rear downforce in dirty air |
+| Anti-roll bars and springs | Stiff front | Stiff rear |
+| Limited-slip differential | Heavily locked on corner entry | Heavily locked under acceleration |
+| Tyres | Worn, cold or overheated front tyres | Worn, cold or overheated rear tyres |
+| Drivetrain | All-wheel drive | Rear-wheel drive with lots of power |
+| Fuel | Full tank if the tank sits ahead of the center | Lighter car late in the race if the rear loses load |
 
-Le joueur le ressent sans regarder d'indicateur : crissement des pneus avant ou arrière, volant qui s'allège au sous-virage, vibration de la manette du côté de l'essieu qui glisse, caméra qui suit le pivot au survirage. En simulation, le style compte : freiner en ligne droite et accélérer progressivement calment la voiture. En arcade, l'aide de stabilité corrige l'essentiel. Le tableau de diagnostic des réglages, plus bas, indique comment corriger chaque cas.
+The player feels it without looking at a gauge: front or rear tyre squeal, steering going light in understeer, gamepad rumble on the side of the sliding axle, camera following the rotation in oversteer. In simulation, style matters: braking in a straight line and feeding in the throttle calm the car down. In arcade, the stability aid corrects most of it. The setup diagnosis table below shows how to fix each case.
 
-**Ressenti.** Le joueur doit sentir la physique : vibrations de manette et retour de force selon la charge et le glissement, crissement des pneus qui monte avant la limite, caméra qui plonge au freinage et roule en virage.
+**Feel.** The player must feel the physics: gamepad rumble and force feedback according to load and slip, tyre squeal rising before the limit, camera diving under braking and rolling in corners.
 
-**Mise en œuvre (hypothèse).** La simulation tourne à pas fixe, 240 fois par seconde, indépendamment de l'affichage. C'est aussi ce que demande le multijoueur. Le véhicule intégré de Godot est trop simple pour cet objectif : un modèle sur mesure est prévu, avec un rayon par roue, le modèle de pneu ci-dessus et les suspensions. Le moteur physique de Godot ne gère que les collisions. Une page de télémétrie en jeu (charges, glissements, températures) servira à régler la physique et à l'expliquer aux joueurs en mode Entraînement.
+**Implementation (assumption).** The simulation runs at a fixed step, 240 times per second, independently of rendering. Multiplayer requires it too. Godot's built-in vehicle is too simple for this goal: a custom model is planned, with one ray per wheel, the tyre model above and the suspension. Godot's physics engine only handles collisions. An in-game telemetry page (loads, slip, temperatures) will help tune the physics and explain it to players in Practice mode.
 
-### Pneus
+### Tyres
 
-- 3 gommes sèches (tendre, médium, dure) et 2 pluie (intermédiaire, pluie). En qualifications s'ajoute un pneu très adhérent qui ne tient que 2 ou 3 tours, avec un nombre de trains limité par séance : chaque tentative compte.
-- Usure de 0 à 100 % : l'adhérence baisse progressivement, puis chute nettement après un seuil (la « falaise »).
-- Température : pneus froids en sortie de stand, surchauffe si le joueur glisse trop. Blocages de roue créent un méplat (vibration, perte d'adhérence).
-- Crevaison possible après contact ou usure extrême.
+- 3 dry compounds (soft, medium, hard) and 2 wet (intermediate, wet). Qualifying adds a very grippy tyre that lasts only 2 or 3 laps, with a limited number of sets per session: every attempt counts.
+- Wear from 0 to 100%: grip drops progressively, then falls sharply past a threshold (the "cliff").
+- Temperature: cold tyres out of the pits, overheating if the player slides too much. Lock-ups create flat spots (vibration, loss of grip).
+- Puncture possible after contact or extreme wear.
 
-### Carburant et poids
+### Fuel and weight
 
-- Le ravitaillement en course est autorisé, dans l'esprit des années 90 : le joueur choisit la quantité de carburant au départ et à chaque arrêt.
-- Chaque kilo coûte du temps : de l'ordre de 0,03 s au tour par kilo (hypothèse inspirée des ordres de grandeur réels). Un réservoir plein rend la voiture plus lente et plus lourde au freinage.
-- Consommation selon le mode moteur (économie, normal, attaque) choisi en course. Panne sèche = abandon.
+- Refueling during the race is allowed, in the spirit of the 90s: the player chooses the amount of fuel at the start and at each stop.
+- Every kilo costs time: about 0.03 s per lap per kilo (assumption based on real orders of magnitude). A full tank makes the car slower and heavier under braking.
+- Consumption depends on the engine mode (economy, normal, attack) chosen during the race. Running dry = retirement.
 
-### Arrêts au stand
+### Pit stops
 
-- Changement de pneus, ravitaillement, remplacement de l'aileron avant, réparations légères.
-- Durée calculée : base de l'écurie (niveau « stands ») + carburant ajouté + réparations. Risque d'erreur de l'équipe, plus élevé dans les petites écuries. Les deux voitures d'une écurie partagent le même stand : si le coéquipier est déjà en train de s'arrêter, il faut attendre, et un voyant prévient que le stand est occupé.
-- Limitation de vitesse dans la voie des stands ; dépassement = pénalité.
-- L'ingénieur radio propose une stratégie (1 ou 2 arrêts) que le joueur peut modifier en course.
+- Tyre change, refueling, front wing replacement, light repairs.
+- Calculated duration: team base (pit crew level) + fuel added + repairs. Risk of crew error, higher in small teams. Both cars of a team share the same pit box: if the teammate is already stopping, you have to wait, and a light warns that the box is busy.
+- Pit lane speed limit; exceeding it = penalty.
+- The race engineer suggests a strategy (1 or 2 stops) that the player can change during the race.
 
-### Ingénieur copilote
+### Co-driver engineer
 
-L'ingénieur radio peut aussi annoncer la route, comme un copilote : virage à venir, sa difficulté et la vitesse conseillée (« gauche serré, 90 »).
+The race engineer can also call out the road, like a rally co-driver: upcoming corner, its difficulty and the advised speed ("tight left, 90").
 
-- Annonce vocale courte, doublée d'un pictogramme en haut de l'écran (sens, difficulté de 1 à 6, vitesse conseillée).
-- Arcade : activé par défaut, c'est l'aide principale pour découvrir un circuit.
-- Simulation : désactivé par défaut ; s'il est activé, la vitesse conseillée tient compte de l'usure des pneus, du carburant et de la pluie.
-- Les annonces se règlent : virages seulement, virages et vitesse, ou rien. Elles s'effacent devant les messages urgents (dégâts, drapeaux, stand).
-- Les annonces sont placées à la main sur chaque circuit dans l'éditeur, pour être justes et bien tombées.
+- Short voice call, backed by a pictogram at the top of the screen (direction, difficulty from 1 to 6, advised speed).
+- Arcade: on by default, it is the main aid to learn a track.
+- Simulation: off by default; when on, the advised speed accounts for tyre wear, fuel and rain.
+- Calls are configurable: corners only, corners and speed, or nothing. They give way to urgent messages (damage, flags, pits).
+- Calls are placed by hand on each track in the editor, to be accurate and well timed.
 
-### Réglages
+### Setup
 
-| Réglage | Effet principal |
+| Setting | Main effect |
 | --- | --- |
-| Ailerons avant et arrière | Appui contre vitesse de pointe |
-| Rapports de boîte | Accélération contre vitesse de pointe |
-| Suspensions et barres anti-roulis | Stabilité, vibreurs, sous- ou survirage |
-| Hauteur de caisse | Appui contre risque de toucher le sol |
-| Carrossage et pression des pneus | Adhérence en virage contre usure |
-| Répartition de freinage | Stabilité au freinage, blocages |
+| Front and rear wings | Downforce versus top speed |
+| Gear ratios | Acceleration versus top speed |
+| Suspension and anti-roll bars | Stability, kerbs, understeer or oversteer |
+| Ride height | Downforce versus risk of bottoming out |
+| Camber and tyre pressure | Cornering grip versus wear |
+| Brake bias | Stability under braking, lock-ups |
 
-Un « assistant de réglage » traduit les retours du joueur (« la voiture sous-vire en entrée de virage ») en changements concrets, pour ne pas réserver les réglages aux experts.
+A "setup assistant" turns the player's feedback ("the car understeers on corner entry") into concrete changes, so that setup isn't reserved for experts.
 
-Principe : chaque réglage doit avoir un effet net, facile à ressentir et à expliquer. La liste est plus riche que dans les jeux de référence, donc l'assistant et le tableau ci-dessous sont indispensables.
+Principle: each setting must have a clear effect, easy to feel and explain. The list is richer than in the reference games, so the assistant and the table below are essential.
 
-| Symptôme | Cause probable | Correction principale | Autres pistes |
+| Symptom | Likely cause | Main fix | Other options |
 | --- | --- | --- | --- |
-| Sous-virage en entrée de virage | Avant surchargé ou pneus avant saturés | Plus d'aileron avant | Freinage plus tôt, barre avant plus souple |
-| Sous-virage en sortie de virage | Avant allégé à l'accélération | Différentiel moins bloqué à l'accélération | Moins d'aileron arrière, accélérer plus progressivement |
-| Survirage au freinage | Arrière allégé, trop de frein à l'arrière | Répartition de freinage vers l'avant | Freiner en ligne droite, barre arrière plus souple |
-| Survirage à l'accélération | Trop de couple pour les pneus arrière | Plus d'aileron arrière | Rapports plus longs en sortie, différentiel plus ouvert, anti-patinage en arcade |
-| Lente en ligne droite | Trop d'appui ou rapports trop courts | Moins d'aileron | Rapports plus longs |
-| Peu de reprise en sortie de virage lent | Rapports trop longs | Rapports plus courts | Gomme plus tendre si les roues patinent |
-| Roues avant qui bloquent | Trop de frein à l'avant | Répartition vers l'arrière | Freiner plus tôt et moins fort |
-| Instable sur les bosses et vibreurs | Suspension trop raide ou trop basse | Suspension plus souple | Hauteur de caisse plus haute |
-| Pneus qui s'usent trop vite | Gomme trop tendre ou voiture qui glisse | Gomme plus dure | Corriger l'équilibre, ajuster le carrossage |
+| Understeer on corner entry | Overloaded front or saturated front tyres | More front wing | Brake earlier, softer front bar |
+| Understeer on corner exit | Front goes light under acceleration | Less differential lock on throttle | Less rear wing, smoother throttle |
+| Oversteer under braking | Light rear, too much rear brake | Brake bias to the front | Brake in a straight line, softer rear bar |
+| Oversteer under acceleration | Too much torque for the rear tyres | More rear wing | Longer gears on exit, more open differential, traction control in arcade |
+| Slow in a straight line | Too much downforce or gears too short | Less wing | Longer gears |
+| Weak pull out of slow corners | Gears too long | Shorter gears | Softer compound if the wheels spin |
+| Front wheels locking | Too much front brake | Bias to the rear | Brake earlier and less hard |
+| Unstable over bumps and kerbs | Suspension too stiff or too low | Softer suspension | Higher ride height |
+| Tyres wearing too fast | Compound too soft or car sliding | Harder compound | Fix the balance, adjust camber |
 
-**Réglages par circuit.** Chaque circuit garde deux réglages distincts, l'un pour les qualifications et l'autre pour la course, sauvegardés automatiquement. Le joueur se constitue ainsi une bibliothèque de réglages, qu'il peut partager en ligne et noter (avec l'API et le classement contre-la-montre).
+**Setups per track.** Each track keeps two separate setups, one for qualifying and one for the race, saved automatically. The player thus builds a library of setups, which can be shared online and rated (with the API and the time trial leaderboard).
 
-**Direction.** L'angle de braquage maximal se règle selon le périphérique : réduit à la manette pour éviter les coups de volant brutaux, complet au volant. Ce réglage est indépendant des aides.
+**Steering.** Maximum steering angle depends on the device: reduced on a gamepad to avoid jerky inputs, full on a wheel. This setting is independent of the aids.
 
-### Dégâts et crashs
+### Damage and crashes
 
-En simulation, une erreur se paie. Les dégâts touchent des pièces précises : aileron avant (perte d'appui), suspension (voiture qui tire d'un côté), moteur (perte de puissance, casse possible), boîte (rapports perdus). Un choc fort à haute vitesse entraîne l'abandon. Pas de retour en arrière (rembobinage) en carrière simulation ; il reste disponible en arcade, en mode Entraînement et dans les modes hors carrière.
+In simulation, a mistake costs you. Damage hits specific parts: front wing (loss of downforce), suspension (car pulling to one side), engine (loss of power, possible failure), gearbox (lost gears). A heavy impact at high speed means retirement. No rewind in simulation career; it remains available in arcade, in Practice mode and in modes outside the career.
 
-### Règles de course
+### Race rules
 
-Drapeaux (jaune, bleu, noir) et voiture de sécurité encadrent la course. Les pénalités se règlent sur trois niveaux, puis règle par règle en mode Personnalisé, pour choisir entre plaisir et rigueur.
+Flags (yellow, blue, black) and the safety car frame the race. Penalties are set on three levels, then rule by rule in Custom mode, to choose between fun and rigor.
 
-| Infraction | Aucune | Indulgent | Strict |
+| Offence | None | Lenient | Strict |
 | --- | --- | --- | --- |
-| Couper un virage pour gagner du temps | Rien | Avertissement, puis perte de vitesse automatique quelques secondes | Tour annulé en qualifications ; 3 avertissements = 5 s de pénalité |
-| Accrochage provoqué | Rien | Avertissement si choc fort | 5 à 10 s selon la gravité, ou drive-through |
-| Excès de vitesse dans les stands | Rien | Bridage automatique de la vitesse | Drive-through |
-| Ignorer les drapeaux bleus | Rien | Avertissement | 5 s, puis drive-through en cas de récidive |
-| Dépassement sous drapeau jaune | Rien | Avertissement, rendre la place | Drive-through si la place n'est pas rendue |
-| Faux départ | Rien | Rien | Drive-through |
-| Conduite dangereuse répétée | Rien | Rien | Drapeau noir, disqualification |
+| Cutting a corner to gain time | Nothing | Warning, then automatic slowdown for a few seconds | Lap deleted in qualifying; 3 warnings = 5 s penalty |
+| Causing a collision | Nothing | Warning if the impact is heavy | 5 to 10 s depending on severity, or drive-through |
+| Speeding in the pit lane | Nothing | Automatic speed limiter | Drive-through |
+| Ignoring blue flags | Nothing | Warning | 5 s, then drive-through if repeated |
+| Overtaking under yellow flag | Nothing | Warning, give the place back | Drive-through if the place isn't given back |
+| Jump start | Nothing | Nothing | Drive-through |
+| Repeated dangerous driving | Nothing | Nothing | Black flag, disqualification |
 
-- Par défaut : Indulgent en arcade, Strict en simulation.
-- Une pénalité en secondes se purge au prochain arrêt : la voiture reste immobile X secondes avant que les mécaniciens ne commencent. Si le joueur ne s'arrête plus, les secondes s'ajoutent à son temps final et le classement est recalculé à l'arrivée. L'interface affiche la pénalité en attente (« +5 s ») à côté de la position. Un drive-through oblige à traverser la voie des stands à vitesse limitée, sans s'arrêter, dans les 3 tours.
-- En ligne, l'hôte d'un salon privé choisit le niveau ; les parties classées imposent Strict.
-- L'arbitrage tient compte du fautif : un joueur poussé par un autre n'est pas pénalisé. C'est le point le plus délicat, à affiner en test.
+- Default: Lenient in arcade, Strict in simulation.
+- A time penalty is served at the next stop: the car stays still for X seconds before the mechanics start. If the player doesn't stop again, the seconds are added to the final time and the classification is recalculated at the finish. The interface shows the pending penalty ("+5 s") next to the position. A drive-through requires going through the pit lane at limited speed, without stopping, within 3 laps.
+- Online, the host of a private lobby chooses the level; ranked matches enforce Strict.
+- Stewarding takes the culprit into account: a player pushed by another isn't penalized. This is the trickiest part, to refine in testing.
 
-## Contenu : écuries, pilotes, circuits
+## Content: teams, drivers, tracks
 
-Tout le contenu est inventé : 14 écuries, 28 pilotes et 16 circuits fictifs, sans licence ni ressemblance volontaire avec des noms réels. Les noms ci-dessous sont des propositions de travail, à vérifier (marques déposées) avant toute sortie.
+All content is invented: 14 teams, 28 drivers and 16 fictional tracks, without license or deliberate resemblance to real names. The names below are working proposals, to check (trademarks) before any release.
 
-### Écuries
+### Teams
 
-Chaque écurie a un pays d'origine qui justifie son nom et son caractère, et un concept technique qui change la conduite. Le championnat étant fictif, son règlement autorise des solutions disparues ou jamais vues en F1 réelle.
+Each team has a home country that justifies its name and character, and a technical concept that changes the driving. As the championship is fictional, its regulations allow solutions that disappeared or were never seen in real F1.
 
-| Écurie | Pays | Couleurs | Niveau | Concept technique | Effet en conduite | Exigence (réputation) |
+| Team | Country | Colors | Level | Technical concept | Effect on driving | Requirement (reputation) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Orsini Corse | Italie | Rouge sombre | Top | Moteur V12 | Puissance et son superbes, consommation élevée | 85 |
-| Halvorsen Motorsport | Norvège | Argent, bleu | Top | Voiture équilibrée, très fiable | Facile à piloter, peu d'abandons | 80 |
-| Eisenhardt Motorenbau | Allemagne | Noir, jaune | Haut de grille | Moteur lourd et puissant | Vitesse de pointe record, freinages longs | 75 |
-| Kestrel GP | Royaume-Uni | Vert anglais | Haut de grille | Aileron avant large en cuillère | Très précise en virage lent, lente en ligne droite | 70 |
-| Tamura Engineering | Japon | Blanc, rouge | Haut de grille | Turbo à fort temps de réponse | Puissance brutale en sortie de virage, patinage | 65 |
-| Brightwater Racing | États-Unis | Bleu marine, blanc, rouge | Milieu | Six roues (quatre petites roues avant) | Freinage et adhérence avant énormes, usure rapide des pneus avant, plus lourde | 50 |
-| Monteverde | Brésil | Vert, jaune | Milieu | Suspension souple, stands rapides | À l'aise sur les bosses et en ville | 45 |
-| Alpenblitz | Suisse | Rouge, blanc | Milieu | Boîte à variation continue, sans rapports | Accélération idéale, vitesse de pointe limitée | 45 |
-| Calder Works | Écosse | Bleu roi, blanc | Milieu | Effet de sol à jupes | Appui énorme, décrochage brutal au-delà de la limite, sensible aux vibreurs | 40 |
-| Écurie Beauregard | France | Bleu ciel | Milieu | Châssis très léger et étroit | Vive et nerveuse, fragile au contact | 35 |
-| Aurelia Sport | Espagne | Rouge, or | Fond de grille | Jeune écurie, gros budget de développement | Progresse vite au fil de la saison | 25 |
-| Southern Cross Racing | Australie | Vert, or | Fond de grille | Transmission intégrale | Motricité record sous la pluie et en sortie de virage lent, plus lourde, sous-vireuse | 20 |
-| Nordlys Racing | Danemark | Turquoise | Fond de grille | Turbine à gaz | Puissance très douce mais temps de réponse énorme, grosse consommation, très fiable | 15 |
-| Fénix Libre | Mexique | Orange, noir | Fond de grille | Voiture de l'an passé | Point de départ du joueur, sans point fort | 0 |
+| Orsini Corse | Italy | Dark red | Top | V12 engine | Superb power and sound, high consumption | 85 |
+| Halvorsen Motorsport | Norway | Silver, blue | Top | Balanced, very reliable car | Easy to drive, few retirements | 80 |
+| Eisenhardt Motorenbau | Germany | Black, yellow | Front runner | Heavy, powerful engine | Record top speed, long braking | 75 |
+| Kestrel GP | United Kingdom | British racing green | Front runner | Wide spoon-shaped front wing | Very precise in slow corners, slow in a straight line | 70 |
+| Tamura Engineering | Japan | White, red | Front runner | High-lag turbo | Brutal power on corner exit, wheelspin | 65 |
+| Brightwater Racing | United States | Navy blue, white, red | Midfield | Six wheels (four small front wheels) | Huge front braking and grip, fast front tyre wear, heavier | 50 |
+| Monteverde | Brazil | Green, yellow | Midfield | Soft suspension, fast pit stops | At ease on bumps and street circuits | 45 |
+| Alpenblitz | Switzerland | Red, white | Midfield | Continuously variable transmission, no gears | Ideal acceleration, limited top speed | 45 |
+| Calder Works | Scotland | Royal blue, white | Midfield | Ground effect with skirts | Huge downforce, sudden stall past the limit, sensitive to kerbs | 40 |
+| Écurie Beauregard | France | Sky blue | Midfield | Very light, narrow chassis | Lively and twitchy, fragile in contact | 35 |
+| Aurelia Sport | Spain | Red, gold | Backmarker | Young team, big development budget | Improves fast during the season | 25 |
+| Southern Cross Racing | Australia | Green, gold | Backmarker | All-wheel drive | Record traction in the rain and out of slow corners, heavier, understeers | 20 |
+| Nordlys Racing | Denmark | Turquoise | Backmarker | Gas turbine | Very smooth power but huge lag, high consumption, very reliable | 15 |
+| Fénix Libre | Mexico | Orange, black | Backmarker | Last year's car | Player's starting point, no strength | 0 |
 
-Les concepts se compensent selon les circuits : la six-roues brille à Port-Lumière, la V12 à Coral Sunset. Un événement de carrière peut faire interdire un concept par le règlement entre deux saisons, ce qui rebat les cartes (hypothèse).
+Concepts balance out across tracks: the six-wheeler shines at Port-Lumière, the V12 at Coral Sunset. A career event can get a concept banned by the regulations between two seasons, which reshuffles the cards (assumption).
 
-### Pilotes
+### Drivers
 
-27 pilotes IA (plus le joueur), chacun avec une nationalité, un niveau (vitesse, régularité, défense, gestion des pneus) et un caractère. Quelques rivaux « fil rouge » reviennent tout au long de la carrière : le champion en titre arrogant, le vétéran loyal qui devient mentor, le jeune prodige recruté en même temps que le joueur.
+27 AI drivers (plus the player), each with a nationality, a level (speed, consistency, defense, tyre management) and a personality. A few recurring rivals come back throughout the career: the arrogant reigning champion, the loyal veteran who becomes a mentor, the young prodigy signed at the same time as the player.
 
-### Circuits
+### Tracks
 
-16 circuits imaginaires, chacun dans un pays dont il joue les clichés avec humour (décor, public, ambiance sonore), et avec son propre défi de pilotage :
+16 imaginary tracks, each in a country whose clichés it plays with humorously (scenery, crowd, soundscape), and each with its own driving challenge:
 
-| Circuit (travail) | Pays | Clichés du décor | Type | Défi |
+| Track (working name) | Country | Scenery clichés | Type | Challenge |
 | --- | --- | --- | --- | --- |
-| Port-Lumière | France (Riviera) | Yachts, casino, terrasses de café | Rue, port de plaisance | Murs proches, aucun droit à l'erreur |
-| Capital Boulevard | Royaume-Uni | Bus à étage, cabines rouges, crachin | Rue, centre-ville | Freinages violents, piste grasse |
-| Vallée de Brenn | Autriche | Chalets, alpages, vaches à cloches | Montagne, dénivelé | Virages aveugles en descente |
-| Colline del Vino | Italie | Vignobles, cyprès, tifosi en rouge | Rapide, vallonné | Grandes courbes à fond |
-| Schwarzwaldring | Allemagne | Forêt sombre, coucous, chopes de bière | Très long tour | Météo qui change d'un secteur à l'autre |
-| Highland Loch | Écosse | Lochs, château, cornemuses | Rapide, bosselé | Brume, virages rapides en aveugle |
-| Fjordring | Norvège | Fjords, aurores boréales, crépuscule | Technique | Froid, pneus difficiles à chauffer |
-| Atlantic Bay | Portugal | Falaises, phares, azulejos | Côte, vent | Rafales en ligne droite (hypothèse) |
-| Coral Sunset Speedway | États-Unis | Ambiance retrowave Miami, bord de mer avec palmiers et coucher de soleil nuageux, au loin bâtiments illuminés. Façades Art déco pastel rose et turquoise, enseignes au néon violet et cyan, longue ligne droite le long du front de mer, voitures décapotables et patineurs sur la promenade, flamants roses dans la lagune, maîtres-nageurs dans leurs tours colorées. Course en fin d'après-midi qui se termine de nuit, avec de la synthwave sur la radio de l'ingénieur au tour de chauffe | Rapide, plat | Aspiration, réglages à faible appui |
-| Lakeside Park | Canada | Érables rouges, lac, élans | Parc, arbres | Pluie fréquente |
-| Desierto Rojo | Mexique | Cactus, mariachis en tribune, nuit étoilée | Désert, nuit | Chaleur, usure des pneus |
-| Autódromo Rio Verde | Brésil | Samba en tribune, végétation tropicale | Sens antihoraire, bosselé | Orages soudains, chaleur humide |
-| Kurokawa Ring | Japon | Cerisiers en fleur, mont Fuji en arrière-plan, grande roue, temples | Technique | Enchaînements de virages lents |
-| Dragon Harbour | Chine (port fictif) | Gratte-ciel, lanternes, néons, spectacles de drones (dragon et autres figures mythiques) | Rue, nuit | Chicanes serrées, reflets sur la piste |
-| Raja Grand Circuit | Inde | Palais, éléphants de parade, couleurs vives | Mixte | Mousson, pluie torrentielle |
-| Coral Coast | Australie | Plage, surfeurs, kangourous | Bord de mer | Sable soulevé sur la piste, adhérence variable |
+| Port-Lumière | France (Riviera) | Yachts, casino, café terraces | Street, marina | Close walls, no room for error |
+| Capital Boulevard | United Kingdom | Double-decker buses, red phone boxes, drizzle | Street, city center | Violent braking, greasy track |
+| Vallée de Brenn | Austria | Chalets, alpine pastures, cows with bells | Mountain, elevation | Blind downhill corners |
+| Colline del Vino | Italy | Vineyards, cypress trees, tifosi in red | Fast, hilly | Big flat-out curves |
+| Schwarzwaldring | Germany | Dark forest, cuckoo clocks, beer steins | Very long lap | Weather changing from one sector to the next |
+| Highland Loch | Scotland | Lochs, castle, bagpipes | Fast, bumpy | Mist, blind fast corners |
+| Fjordring | Norway | Fjords, northern lights, twilight | Technical | Cold, tyres hard to warm up |
+| Atlantic Bay | Portugal | Cliffs, lighthouses, azulejos | Coastal, windy | Gusts on the straights (assumption) |
+| Coral Sunset Speedway | United States | Retrowave Miami mood, seafront with palm trees and a cloudy sunset, lit-up buildings in the distance. Pastel pink and turquoise Art Deco facades, purple and cyan neon signs, long straight along the waterfront, convertibles and skaters on the promenade, flamingos in the lagoon, lifeguards in their colorful towers. Late-afternoon race that ends at night, with synthwave on the engineer's radio during the formation lap | Fast, flat | Slipstream, low-downforce setups |
+| Lakeside Park | Canada | Red maples, lake, moose | Park, trees | Frequent rain |
+| Desierto Rojo | Mexico | Cacti, mariachis in the stands, starry night | Desert, night | Heat, tyre wear |
+| Autódromo Rio Verde | Brazil | Samba in the stands, tropical vegetation | Counter-clockwise, bumpy | Sudden storms, humid heat |
+| Kurokawa Ring | Japan | Cherry blossoms, Mount Fuji in the background, Ferris wheel, temples | Technical | Sequences of slow corners |
+| Dragon Harbour | China (fictional port) | Skyscrapers, lanterns, neon, drone shows (dragon and other mythical figures) | Street, night | Tight chicanes, reflections on the track |
+| Raja Grand Circuit | India | Palaces, parade elephants, bright colors | Mixed | Monsoon, torrential rain |
+| Coral Coast | Australia | Beach, surfers, kangaroos | Seaside | Sand blown onto the track, variable grip |
 
-Les clichés restent bienveillants et caricaturaux, jamais moqueurs envers les habitants. Chaque circuit existe aussi en tracé inversé ou court pour le contre-la-montre et le multijoueur.
+The clichés stay kind and caricatural, never mocking the locals. Each track also exists as a reversed or short layout for time trial and multiplayer.
 
-## Direction artistique, caméra, son, interface
+## Art direction, camera, sound, interface
 
-Le style est une 3D low-poly moderne : peu de polygones, aplats de couleurs franches, éclairage propre, aucune texture photo. Ce choix sert trois buts à la fois : lisibilité, performances sur Switch et navigateur, et coût de production compatible avec une petite équipe.
+The style is modern low-poly 3D: few polygons, bold flat colors, clean lighting, no photo textures. This choice serves three goals at once: readability, performance on Switch and browser, and a production cost compatible with a small team.
 
-### Visuel
+### Visuals
 
-- Voitures de 1 500 à 3 000 triangles (hypothèse), livrées en couleurs unies par écurie (1 ou 2 couleurs, rarement 3), numéros bien lisibles.
-- Décors stylisés : tribunes, arbres et bâtiments géométriques, panneaux de distance de freinage très visibles.
-- Effets sobres : étincelles, fumée de pneus, gerbes d'eau sous la pluie, flou de vitesse léger. Les traces de gomme s'accumulent dès les qualifications et restent d'un tour à l'autre : elles dessinent la trajectoire et marquent les points de freinage, une aide visuelle discrète. La trajectoire gommée accroche aussi un peu plus que le reste de la piste en simulation (hypothèse) : les temps baissent au fil du week-end, sortir de la trajectoire pour dépasser coûte de l'adhérence (débris de gomme hors trajectoire), et sous la pluie les traces restent visibles mais la trajectoire gommée devient glissante : il faut chercher l'adhérence à côté.
-- Un filtre optionnel « rétro » (résolution basse, couleurs limitées) pour le clin d'œil, sans en faire le style par défaut.
+- Cars of 1,500 to 3,000 triangles (assumption), liveries in plain colors per team (1 or 2 colors, rarely 3), clearly readable numbers.
+- Stylized scenery: geometric stands, trees and buildings, very visible braking distance boards.
+- Restrained effects: sparks, tyre smoke, spray in the rain, light speed blur. Rubber marks build up from qualifying and stay from lap to lap: they draw the racing line and mark braking points, a discreet visual aid. The rubbered-in line also grips slightly more than the rest of the track in simulation (assumption): lap times drop over the weekend, leaving the line to overtake costs grip (marbles off line), and in the rain the marks stay visible but the rubbered line becomes slippery: you have to look for grip beside it.
+- An optional "retro" filter (low resolution, limited colors) as a wink, without making it the default style.
 
-### Caméra
+### Camera
 
-Quatre vues, changeables à tout moment : cockpit (rétroviseurs utiles), capot, poursuite proche, poursuite haute. Le champ de vision s'élargit avec la vitesse pour renforcer la sensation.
+Four views, switchable at any time: cockpit (useful mirrors), bonnet, close chase, high chase. The field of view widens with speed to strengthen the sensation.
 
-### Son
+### Sound
 
-- Moteur synthétisé selon le régime et la charge, différent par motoriste (3 sons de moteur).
-- Radio de l'ingénieur courte et utile (« pneus avant à 70 % », « boîte ce tour »).
-- Musique originale énergique dans les menus et les replays, coupée par défaut en course (réglable).
+- Synthesized engine according to rpm and load, different per engine maker (3 engine sounds).
+- Short, useful engineer radio ("front tyres at 70%", "box this lap").
+- Energetic original music in menus and replays, off by default during races (adjustable).
 
-### Interface en course
+### In-race interface
 
-Rapport engagé, vitesse, position, écart avec le pilote devant et derrière, tour. En simulation s'ajoutent : usure et température des 4 pneus, carburant restant en tours, état des pièces. Mini-carte du circuit avec les positions. Un « avertisseur de rival » montre où est le rival du week-end.
+Current gear, speed, position, gap to the car ahead and behind, lap. Simulation adds: wear and temperature of the 4 tyres, fuel remaining in laps, part condition. Track mini-map with positions. A "rival alert" shows where the weekend's rival is.
 
-## Plateformes et moteur
+## Platforms and engine
 
-Recommandation : **Godot 4 en GDScript**, avec Unity comme plan B si une sortie console est visée avant fin 2027. Godot couvre PC, Mac, Linux et navigateur aujourd'hui, gratuitement, et ses outils de portage consoles deviennent gratuits pour les développeurs agréés courant 2027, ce qui coïncide avec le calendrier réaliste d'un jeu de cette taille.
+Recommendation: **Godot 4 with GDScript**, with Unity as plan B if a console release is targeted before the end of 2027. Godot covers PC, Mac, Linux and browser today, for free, and its console porting tools become free for approved developers during 2027, which matches the realistic schedule of a game this size.
 
-| Critère | Godot 4 | Unity 6 | Unreal Engine 5 | Web natif (Three.js ou Babylon.js + Vue) |
+| Criterion | Godot 4 | Unity 6 | Unreal Engine 5 | Native web (Three.js or Babylon.js + Vue) |
 | --- | --- | --- | --- | --- |
-| PC Windows, Mac, Linux | Oui | Oui | Oui (Mac plus lourd) | Via navigateur ou emballage type Electron |
-| Navigateur | Oui (WebGL 2), mais **pas en C#** : GDScript uniquement | Oui, WebGPU prêt pour la production depuis Unity 6.6 (septembre 2026), repli WebGL 2 | Non, pas d'export web officiel | Oui, c'est sa cible |
-| Switch, PS5, Xbox | Outils donnés à la fondation Godot en décembre 2026, gratuits pour les studios agréés, déploiement courant 2027 (Switch en cours) ; sinon prestataire payant | Oui, support officiel et mature | Oui, mais très lourd pour la Switch | Non |
-| Coût | Gratuit, licence MIT, aucune redevance | Gratuit sous 200 000 $ de revenus ou de financement, puis Pro à environ 2 310 $ par an et par siège | Gratuit jusqu'à 1 M$ de revenus, puis 5 % de redevance | Gratuit |
-| Adapté au low-poly léger | Très bien | Très bien | Surdimensionné | Bien, mais tout le reste est à construire (physique, audio, outils) |
-| Courbe d'apprentissage pour un développeur PHP/Vue | Douce (GDScript proche de Python) | Moyenne (C#) | Raide (C++ ou Blueprints) | Douce côté langage, mais beaucoup de moteur à écrire |
-| Multijoueur | API réseau intégrée, WebSocket et WebRTC pour le navigateur, serveur sans affichage possible | Netcode for GameObjects, nombreux services tiers | Très complet, pensé pour serveurs dédiés | À faire soi-même |
+| PC Windows, Mac, Linux | Yes | Yes | Yes (heavier on Mac) | Via browser or an Electron-style wrapper |
+| Browser | Yes (WebGL 2), but **not in C#**: GDScript only | Yes, WebGPU production-ready since Unity 6.6 (September 2026), WebGL 2 fallback | No, no official web export | Yes, it is its target |
+| Switch, PS5, Xbox | Tools donated to the Godot foundation in December 2026, free for approved studios, rollout during 2027 (Switch in progress); otherwise a paid porting provider | Yes, official and mature support | Yes, but very heavy for the Switch | No |
+| Cost | Free, MIT license, no royalties | Free under $200,000 in revenue or funding, then Pro at about $2,310 per year per seat | Free up to $1M in revenue, then 5% royalty | Free |
+| Fit for light low-poly | Very good | Very good | Oversized | Good, but everything else must be built (physics, audio, tools) |
+| Learning curve for a PHP/Vue developer | Gentle (GDScript close to Python) | Medium (C#) | Steep (C++ or Blueprints) | Gentle on the language side, but lots of engine to write |
+| Multiplayer | Built-in network API, WebSocket and WebRTC for the browser, headless server possible | Netcode for GameObjects, many third-party services | Very complete, designed for dedicated servers | Do it yourself |
 
-### Pourquoi Godot
+### Why Godot
 
-- Il coche PC, Mac et navigateur dès maintenant, et les consoles arrivent sans redevance au moment où le jeu en aura besoin.
-- Un style low-poly tourne très bien avec le moteur de rendu « Compatibilité », le même sur navigateur et sur Switch.
-- GDScript est rapide à apprendre, et c'est la seule option qui garde l'export navigateur ouvert (le C# web n'est pas encore pris en charge).
-- Aucun risque de changement de licence : le moteur est open source.
+- It covers PC, Mac and browser right now, and consoles arrive royalty-free when the game will need them.
+- A low-poly style runs very well with the "Compatibility" renderer, the same on browser and Switch.
+- GDScript is quick to learn, and it is the only option that keeps the browser export open (web C# is not supported yet).
+- No risk of license change: the engine is open source.
 
-### Quand préférer Unity
+### When to prefer Unity
 
-Si un éditeur ou un portage Switch est prévu avant 2028, Unity est le choix le plus sûr : ses exports Switch, PlayStation, Xbox et web (WebGPU) sont matures aujourd'hui. L'abonnement Pro ne devient obligatoire qu'au-delà de 200 000 $ de revenus.
+If a publisher or a Switch port is planned before 2028, Unity is the safest choice: its Switch, PlayStation, Xbox and web (WebGPU) exports are mature today. The Pro subscription only becomes mandatory above $200,000 in revenue.
 
-### Pourquoi pas Vue et Three.js pour le jeu
+### Why not Vue and Three.js for the game
 
-Vue seul ne fait pas de 3D : c'est Three.js qui ferait le jeu, Vue servant aux menus et à l'interface (ou via TresJS, qui pilote Three.js en composants Vue). Ce duo ferait un très bon jeu navigateur, mais il faudrait écrire soi-même la physique de véhicule, l'audio moteur, les outils de circuits, et les consoles resteraient hors d'atteinte. Leur place est ailleurs : le site du jeu, les classements, le tableau de bord des championnats en ligne (section suivante).
+Vue alone doesn't do 3D: Three.js would make the game, with Vue for menus and interface (or through TresJS, which drives Three.js as Vue components). This pair would make a very good browser game, but the vehicle physics, engine audio and track tools would have to be written from scratch, and consoles would stay out of reach. Their place is elsewhere: the game's website, leaderboards, the online championship dashboard (next section).
 
-### Accès aux consoles
+### Console access
 
-Quel que soit le moteur, publier sur Switch, PlayStation ou Xbox demande d'être agréé par chaque fabricant (programme développeur, kits, certification). C'est une démarche administrative à lancer tôt, souvent facilitée par un éditeur.
+Whatever the engine, publishing on Switch, PlayStation or Xbox requires approval from each manufacturer (developer program, dev kits, certification). It is an administrative process to start early, often made easier by a publisher.
 
-Sources (consultées le 13 décembre 2026) : [don des outils consoles à Godot](https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games), [état du C# web dans Godot](https://forum.godotengine.org/t/is-there-an-update-on-exporting-c-projects-to-web/128821), [tarifs Unity](https://unity.com/runtime-fee), [Unity 6.6 et WebGPU](https://alternativeto.net/news/2026/9/unity-6-6-adds-webgpu-build-analysis-and-coreclr-prep/), [licence Unreal](https://www.unrealengine.com/en-US/license). L'absence d'export web officiel d'Unreal vient de mes connaissances, non vérifiée ici.
+Sources (accessed December 13, 2026): [console tools donated to Godot](https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games), [state of web C# in Godot](https://forum.godotengine.org/t/is-there-an-update-on-exporting-c-projects-to-web/128821), [Unity pricing](https://unity.com/runtime-fee), [Unity 6.6 and WebGPU](https://alternativeto.net/news/2026/9/unity-6-6-adds-webgpu-build-analysis-and-coreclr-prep/), [Unreal license](https://www.unrealengine.com/en-US/license). The lack of an official Unreal web export comes from prior knowledge, not verified here.
 
-## Services en ligne avec Rust ou Go, Vue, MySQL et DuckDB
+## Online services with Rust or Go, Vue, MySQL and DuckDB
 
-Le backend, en Rust ou en Go (à trancher), sert tout ce qui n'est pas la course en temps réel : comptes, championnats en ligne, classements, fantômes et site du jeu. La course elle-même tourne sur un serveur de jeu dédié, qui échange les positions des voitures plusieurs dizaines de fois par seconde. Ce serveur peut être un Godot sans affichage, qui réutilise la physique du jeu, ou être écrit lui aussi en Rust ou en Go.
+The backend, in Rust or Go (to be decided), serves everything that isn't the real-time race: accounts, online championships, leaderboards, ghosts and the game's website. The race itself runs on a dedicated game server, which exchanges car positions several dozen times per second. This server can be a headless Godot, reusing the game's physics, or be written in Rust or Go as well.
 
-> *Schéma « architecture en ligne » (6 composants) : visible dans la [version en ligne](https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8).*
+> *"Online architecture" diagram (6 components): see the [online version](https://claude.ai/artifact/DKsEx2JuDkGom9JBsgt5Z8).*
 
-Les clients envoient les résultats à l'API ; le serveur de course aussi, ce qui permet de vérifier les résultats déclarés par les joueurs.
+Clients send results to the API; so does the race server, which makes it possible to check the results reported by players.
 
-| Composant | Rôle | Techno |
+| Component | Role | Tech |
 | --- | --- | --- |
-| Serveur de course | Synchronise les voitures pendant une course en ligne, fait autorité sur les collisions et le classement | Godot sans affichage (headless) |
-| API | Comptes, salons, championnats entre amis, classements contre-la-montre, stockage des fantômes, matchmaking simple | Rust ou Go |
-| Base principale | Joueurs, saisons, résultats, classements | MySQL 8 |
-| Analyses | Télémétrie des tours (temps par secteur, choix de pneus, abandons) pour équilibrer l'IA, les écuries et les circuits | DuckDB sur des fichiers Parquet exportés ; ClickHouse si la télémétrie devient massive et consultée en direct |
-| Site | Présentation du jeu, classements publics, suivi des championnats entre amis, outils d'administration | Vue 3 |
+| Race server | Syncs cars during an online race, authoritative on collisions and classification | Headless Godot |
+| API | Accounts, lobbies, championships with friends, time trial leaderboards, ghost storage, simple matchmaking | Rust or Go |
+| Main database | Players, seasons, results, leaderboards | MySQL 8 |
+| Analytics | Lap telemetry (sector times, tyre choices, retirements) to balance the AI, teams and tracks | DuckDB on exported Parquet files; ClickHouse if telemetry becomes massive and queried live |
+| Website | Game presentation, public leaderboards, championship tracking, admin tools | Vue 3 |
 
-### Points d'attention
+### Points of attention
 
-- **Consoles** : chaque fabricant impose ses propres services (comptes, amis, matchmaking) et ses règles de cross-play ; l'API devra s'y raccorder.
-- **Triche** : les temps du contre-la-montre doivent être accompagnés du fantôme pour être rejoués et contrôlés.
-- **Hébergement** : le serveur de course demande des machines proches des joueurs (latence) ; l'API et le site se contentent d'un hébergement web classique.
+- **Consoles**: each manufacturer enforces its own services (accounts, friends, matchmaking) and cross-play rules; the API will have to plug into them.
+- **Cheating**: time trial times must come with the ghost so they can be replayed and checked.
+- **Hosting**: the race server needs machines close to players (latency); the API and website are fine with regular web hosting.
 
-### Mesure de la latence
+### Latency measurement
 
-La latence des joueurs est mesurée en permanence pour placer les serveurs au bon endroit et former des parties jouables.
+Player latency is measured continuously to place servers in the right locations and form playable matches.
 
-- **Avant la partie** : le jeu teste le ping vers chaque région de serveurs et rejoint la plus proche ; le salon affiche le ping de chaque joueur.
-- **Pendant la course** : le serveur enregistre pour chaque joueur le ping, ses variations (gigue) et les paquets perdus, par exemple chaque seconde.
-- **Après** : ces mesures rejoignent la télémétrie (DuckDB, ou ClickHouse si le volume grandit) avec la région et la plateforme.
-- **Usages** : choisir où ouvrir de nouveaux serveurs, apparier les joueurs par ping dans les parties classées, repérer les courses où la latence explique des accrochages avant d'appliquer une pénalité.
+- **Before the match**: the game pings each server region and joins the closest; the lobby shows each player's ping.
+- **During the race**: the server records each player's ping, its variation (jitter) and lost packets, for example every second.
+- **Afterwards**: these measurements join the telemetry (DuckDB, or ClickHouse if the volume grows) with region and platform.
+- **Uses**: choose where to open new servers, match players by ping in ranked games, spot races where latency explains collisions before applying a penalty.
 
-## Périmètre de la première version et étapes
+## First release scope and milestones
 
-La première version jouable vise une boucle complète sur peu de contenu : 1 voiture bien réglée, 2 circuits, une mini-saison de 4 courses avec un changement d'écurie possible, en arcade et en simulation, sur PC et navigateur.
+The first playable release aims for a complete loop on little content: 1 well-tuned car, 2 tracks, a 4-race mini-season with a possible team change, in arcade and simulation, on PC and browser.
 
-1. **Prototype de conduite** : une voiture, un circuit, physique arcade puis simulation, caméra et son moteur. Critère de passage : rouler est amusant à la manette sans aucun autre contenu.
-2. **Course complète** : 21 adversaires IA, départ, drapeaux, pneus, carburant, arrêts au stand, dégâts.
-3. **Boucle de carrière** : mini-saison, rivaux, réputation, offres de contrat, 4 écuries.
-4. **Multijoueur** : écran partagé à 2, puis course en ligne avec serveur dédié et API.
-5. **Contenu et finition** : 10 écuries, 16 circuits, menus, accessibilité, version navigateur publique.
-6. **Consoles** : agrément des fabricants, portage, certification.
+1. **Driving prototype**: one car, one track, arcade then simulation physics, camera and engine sound. Exit criterion: driving is fun with a gamepad without any other content.
+2. **Full race**: 21 AI opponents, start, flags, tyres, fuel, pit stops, damage.
+3. **Career loop**: mini-season, rivals, reputation, contract offers, 4 teams.
+4. **Multiplayer**: 2-player split screen, then online racing with a dedicated server and API.
+5. **Content and polish**: 10 teams, 16 tracks, menus, accessibility, public browser version.
+6. **Consoles**: manufacturer approval, porting, certification.
 
-### Hypothèses prises dans ce document
+### Assumptions made in this document
 
-- Développeur seul (décidé), d'où le low-poly, un moteur gratuit et un périmètre par étapes : PC et navigateur d'abord, en ligne et consoles ensuite. Le contenu complet (14 écuries, 16 circuits) représente plusieurs années de travail solo ; des modèles 3D achetés ou sous-traités, et un éditeur de circuits interne, réduiront ce délai.
-- Saison de 16 courses, 28 pilotes engagés et 22 voitures au départ, 12 joueurs humains maximum en ligne.
-- Écran partagé à 4 joueurs possible sur les consoles de salon, à confirmer sur Switch.
-- Pas de licence officielle : tout le contenu est inventé.
-- Modèle économique (décidé) : jeu payant à 10 €, mises à jour gratuites, sans microtransactions. Les ventes doivent venir du bouche-à-oreille, porté par la compétition (classements, contre-la-montre), le multijoueur et la rejouabilité. Sur consoles, un jeu payant impose l'abonnement en ligne du fabricant pour jouer en ligne.
+- Solo developer (decided), hence low-poly, a free engine and a staged scope: PC and browser first, online and consoles later. The full content (14 teams, 16 tracks) represents several years of solo work; bought or outsourced 3D models, and an in-house track editor, will shorten that.
+- 16-race season, 28 entered drivers and 22 cars on the grid, 12 human players maximum online.
+- 4-player split screen possible on home consoles, to be confirmed on Switch.
+- No official license: all content is invented.
+- Business model (decided): paid game at €10, free updates, no microtransactions. Sales must come from word of mouth, driven by competition (leaderboards, time trial), multiplayer and replayability. On consoles, a paid game requires the manufacturer's online subscription to play online.
 
-### Questions ouvertes
+### Open questions
 
-- La version navigateur sert-elle de démo gratuite (un circuit, une écurie, classement contre-la-montre ouvert) pour lancer l'effet boule de neige ?
-- Règlement propre au championnat (à définir) : pas de copie d'une époque, mais un univers cohérent qui mêle simulation et fun (ravitaillement, concepts techniques exotiques, évolutions de règlement entre saisons). Quelles règles d'abord ?
-- Le joueur reste pilote uniquement pour commencer (décidé). Une gestion d'écurie (budget, développement) viendra-t-elle plus tard, dans une mise à jour gratuite ?
-- Multijoueur en ligne (décidé) : il peut arriver après la première sortie, mais le code le prévoit dès le départ. Concrètement : simulation à pas fixe ; entrées des joueurs séparées de l'état de la course ; même en solo, la course tourne sur un serveur local, ce que l'écran partagé utilise aussi ; voitures IA et humaines pilotées par la même interface ; un format d'état commun aux replays, aux fantômes et au réseau. Aucune date n'est fixée pour la mise à jour en ligne.
+- Does the browser version serve as a free demo (one track, one team, open time trial leaderboard) to start the snowball effect?
+- Championship-specific regulations (to be defined): not a copy of an era, but a coherent world mixing simulation and fun (refueling, exotic technical concepts, rule changes between seasons). Which rules first?
+- The player remains a driver only to start with (decided). Will team management (budget, development) come later, in a free update?
+- Online multiplayer (decided): it can arrive after the first release, but the code plans for it from the start. Concretely: fixed-step simulation; player inputs separated from race state; even in solo, the race runs on a local server, which split screen also uses; AI and human cars driven through the same interface; one state format shared by replays, ghosts and network. No date is set for the online update.
