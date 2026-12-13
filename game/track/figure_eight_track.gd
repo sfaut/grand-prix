@@ -80,10 +80,21 @@ func spawn_transform(s: float) -> Transform3D:
 
 
 ## Distance along the lap of the centerline sample nearest to a position, in m.
-func nearest_s(where: Vector3) -> float:
+## With a [param hint] (a recent result for the same car), only the samples
+## within [param window] meters of it are searched, which is cheap enough for
+## every frame and keeps to the right pass at the crossing; without one, all
+## samples are.
+func nearest_s(where: Vector3, hint := -1.0, window := 60.0) -> float:
+	var count := _points.size()
+	var first := 0
+	var span := count
+	if hint >= 0.0:
+		span = mini(int(2.0 * window / _step) + 1, count)
+		first = int(fposmod(hint, length) / _step) - span / 2
 	var best := 0
 	var best_d := INF
-	for i in _points.size():
+	for k in span:
+		var i := posmod(first + k, count)
 		var d := _points[i].distance_squared_to(where)
 		if d < best_d:
 			best_d = d
