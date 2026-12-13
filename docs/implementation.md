@@ -315,7 +315,7 @@ The scenes share the configurator's lighting, calibrated by sampling pixels of b
 
 ## Figure-eight circuit
 
-Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader`. The whole circuit is generated in `_ready`; all its settings are exported variables.
+Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader`. The whole circuit is generated in `_ready` from its settings ([Circuit settings](#circuit-settings)).
 
 - **Centerline**: a lemniscate of Gerono, `x = a·cos t, z = b·sin 2t`, with `a` = `half_length` (400 m) and `b` = `half_width` (100 m). The ends have a radius of `4b²/a` (100 m); the straights cross at the origin at `2·atan(2b/a)` (53°). The lap is 1 902 m.
 - **Sampling**: the curve is sampled finely (8 192 points from `start_t`), measured, then resampled every `sample_step` (about 2 m, adjusted to divide the lap). Distances along the lap (`s`) start at 0 on the start line, at `t = 3π/2 − 0.4`, on the straight that passes under the bridge.
@@ -326,7 +326,45 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 - **Ground**: a grass field (the grid shader in greens) 600 m larger than the eight, 2 cm below the road.
 - **Triangle winding**: Godot's front faces are clockwise. `_triangle` orders each triangle from the normals it is given, so geometry code only has to provide the right normals.
 - **Road shader**: UV.x is the lateral offset from the centerline in meters, UV.y the distance along the lap. It paints asphalt, white edge lines (0.25 m) inside the road edges, the concrete shoulder, and a checkered start line (0.5 m squares over 1.5 m).
-- **API**: `point_at(s)`, `tangent_at(s)`, `spawn_transform(s)` (on the centerline, facing the direction of travel), `nearest_s(position, hint, window)` (without a hint, a search over all samples; with a recent result as hint, only the samples within `window`, 60 m by default: cheap enough for every frame, and it stays on the right pass at the crossing), and `spawn_near(position)` (used for resets).
+- **API**: `point_at(s)`, `tangent_at(s)`, `spawn_transform(s)` (on the centerline, facing the direction of travel), `nearest_s(position, hint, window)` (without a hint, a search over all samples; with a recent result as hint, only the samples within `window`, `search_window` (60 m) by default: cheap enough for every frame, and it stays on the right pass at the crossing), and `spawn_near(position)` (used for resets).
+
+### Circuit settings
+
+One file per circuit of this kind: another eight is another file. `settings/tracks/figure_eight.tres` (`FigureEightSettings`, declared in `track/figure_eight_settings.gd`), loaded by `FigureEightTrack.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Shape | `half_length` | 400 m | Half the length of the eight (a in x = a·cos t). |
+|  | `half_width` | 100 m | Half the width of the eight (b in z = b·sin 2t). |
+|  | `start_t` | 4.31238898038469 rad | Position of the start line on the curve (parameter t): 3π/2 − 0.4, on the straight that passes under the bridge. |
+|  | `fine_samples` | 8192 points | Points used to measure the curve. |
+|  | `sample_step` | 2 m | Distance between centerline samples (adjusted to divide the lap). |
+| Bridge | `bridge_height` | 7 m | Height of the road surface at the top of the bridge. |
+|  | `bridge_spread` | 100 m | Spread of the bridge ramps (standard deviation of the bell curve); the steepest slope is bridge_height / (bridge_spread·√e). |
+|  | `other_pass_distance` | 100 m | Distance along the lap beyond which a stretch of road counts as the other pass of the crossing. |
+| Road | `road_width` | 12 m | Width of the road between its edge lines. |
+|  | `shoulder_width` | 1 m | Concrete shoulder outside each edge line. |
+|  | `deck_thickness` | 0.6 m | Thickness of the road deck. |
+|  | `spawn_height` | 0.02 m | Height above the road at which a car is placed. |
+|  | `concrete_color` | (0.6, 0.6, 0.58, 1) | Color of the deck sides, underside and pillars. |
+|  | `material_roughness` | 0.9 | Roughness of the concrete and rail materials (0 glossy to 1 matte). |
+| Guard rails | `rail_min_height` | 0.1 m | Guard rails line the road where it is higher than this above the grass. |
+|  | `rail_height` | 0.9 m | Height of the guard rails. |
+|  | `rail_thickness` | 0.2 m | Thickness of the guard rails. |
+|  | `rail_sink` | 0.1 m | Depth of the rail boxes into the deck. |
+|  | `rail_overlap` | 0.1 m | Overlap of a rail box on the next one, so there is no seam to catch on. |
+|  | `rail_friction` | 0.1 | Friction of the guard rails: low, so a car touching one scrapes along. |
+|  | `rail_color` | (0.78, 0.79, 0.8, 1) | Color of the guard rails. |
+| Pillars | `pillar_min_height` | 1.5 m | Pillars hold the bridge where it is higher than this. |
+|  | `pillar_spacing` | 30 m | Distance between pillars. |
+|  | `pillar_radius` | 0.6 m | Radius of a pillar. |
+|  | `pillar_clearance` | 2 m | Distance kept between a pillar and the edge of the road passing beneath. |
+| Ground | `ground_margin` | 300 m | Grass beyond the eight on each side. |
+|  | `ground_depth` | 0.02 m | Depth of the grass below the road. |
+|  | `grass_color` | (0.33, 0.45, 0.24, 1) | Base color of the grass. |
+|  | `grass_line_color` | (0.3, 0.42, 0.22, 1) | Color of the 1 m grid lines on the grass. |
+|  | `grass_major_color` | (0.38, 0.5, 0.28, 1) | Color of the 10 m grid lines on the grass. |
+| Numerics | `search_window` | 60 m | Distance around a recent position searched for the car's place along the lap. |
 
 ## Lap timing
 

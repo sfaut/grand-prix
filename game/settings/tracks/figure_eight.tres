@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FigureEightSettings" format=3]
+
+[ext_resource type="Script" path="res://track/figure_eight_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+half_length = 400.0
+half_width = 100.0
+start_t = 4.31238898038469
+fine_samples = 8192
+sample_step = 2.0
+bridge_height = 7.0
+bridge_spread = 100.0
+other_pass_distance = 100.0
+road_width = 12.0
+shoulder_width = 1.0
+deck_thickness = 0.6
+spawn_height = 0.02
+concrete_color = Color(0.6, 0.6, 0.58, 1.0)
+material_roughness = 0.9
+rail_min_height = 0.1
+rail_height = 0.9
+rail_thickness = 0.2
+rail_sink = 0.1
+rail_overlap = 0.1
+rail_friction = 0.1
+rail_color = Color(0.78, 0.79, 0.8, 1.0)
+pillar_min_height = 1.5
+pillar_spacing = 30.0
+pillar_radius = 0.6
+pillar_clearance = 2.0
+ground_margin = 300.0
+ground_depth = 0.02
+grass_color = Color(0.33, 0.45, 0.24, 1.0)
+grass_line_color = Color(0.3, 0.42, 0.22, 1.0)
+grass_major_color = Color(0.38, 0.5, 0.28, 1.0)
+search_window = 60.0

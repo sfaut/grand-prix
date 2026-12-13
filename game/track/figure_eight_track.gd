@@ -9,38 +9,8 @@ extends Node3D
 ## the height is a bell curve of the distance along the lap, centered on the
 ## crossing. Distances along the lap (s) start on the start / finish line.
 
-## Half the length of the eight (a), in m.
-@export var half_length := 400.0
-## Half the width of the eight (b), in m.
-@export var half_width := 100.0
-## Width of the road between its edge lines, in m.
-@export var road_width := 12.0
-## Concrete shoulder outside each edge line, in m.
-@export var shoulder_width := 1.0
-## Height of the road surface at the top of the bridge, in m.
-@export var bridge_height := 7.0
-## Spread of the bridge ramps (standard deviation of the bell curve), in m:
-## the steepest slope is bridge_height / (bridge_spread·√e).
-@export var bridge_spread := 100.0
-## Thickness of the road deck, in m.
-@export var deck_thickness := 0.6
-## Guard rails line the road where it is higher than this above the grass, in m.
-@export var rail_min_height := 0.1
-## Height of the guard rails, in m.
-@export var rail_height := 0.9
-## Thickness of the guard rails, in m.
-@export var rail_thickness := 0.2
-## Friction of the guard rails: low, so a car touching one scrapes along it.
-@export var rail_friction := 0.1
-## Pillars hold the bridge where it is higher than this, in m.
-@export var pillar_min_height := 1.5
-## Distance between pillars, in m.
-@export var pillar_spacing := 30.0
-## Position of the start line on the curve (parameter t, in rad): on the
-## straight that passes under the bridge, before the crossing.
-@export var start_t := 1.5 * PI - 0.4
-## Distance between centerline samples, in m (adjusted to divide the lap).
-@export var sample_step := 2.0
+## Shape and look of the circuit (settings/tracks/figure_eight.tres).
+@export var settings: FigureEightSettings = preload("res://settings/tracks/figure_eight.tres")
 
 ## Length of a lap, in m.
 var length := 0.0
@@ -58,7 +28,7 @@ func _ready() -> void:
 	_build_road()
 	_build_rails()
 	_build_pillars()
-	print("Figure-eight track: %.0f m, bridge %.1f m high at %.0f m" % [length, bridge_height, bridge_s])
+	print("Figure-eight track: %.0f m, bridge %.1f m high at %.0f m" % [length, settings.bridge_height, bridge_s])
 
 
 ## Centerline point at the given distance along the lap, in m (wraps around).
@@ -76,15 +46,17 @@ func tangent_at(s: float) -> Vector3:
 ## Car transform on the centerline at the given distance along the lap, facing
 ## the direction of travel (the car's front is +Z).
 func spawn_transform(s: float) -> Transform3D:
-	return Transform3D(Basis.looking_at(-tangent_at(s)), point_at(s) + Vector3.UP * 0.02)
+	return Transform3D(Basis.looking_at(-tangent_at(s)), point_at(s) + Vector3.UP * settings.spawn_height)
 
 
 ## Distance along the lap of the centerline sample nearest to a position, in m.
 ## With a [param hint] (a recent result for the same car), only the samples
 ## within [param window] meters of it are searched, which is cheap enough for
 ## every frame and keeps to the right pass at the crossing; without one, all
-## samples are.
-func nearest_s(where: Vector3, hint := -1.0, window := 60.0) -> float:
+## samples are. A negative window means the settings' search_window.
+func nearest_s(where: Vector3, hint := -1.0, window := -1.0) -> float:
+	if window < 0.0:
+		window = settings.search_window
 	var count := _points.size()
 	var first := 0
 	var span := count
@@ -110,28 +82,28 @@ func spawn_near(where: Vector3) -> Transform3D:
 ## Height of the road at the given distance along the lap, in m.
 func _height(s: float) -> float:
 	var d := fposmod(s - bridge_s + length * 0.5, length) - length * 0.5
-	return bridge_height * exp(-0.5 * pow(d / bridge_spread, 2.0))
+	return settings.bridge_height * exp(-0.5 * pow(d / settings.bridge_spread, 2.0))
 
 
 ## Samples the flat curve finely, measures it, then resamples it at a regular
 ## step and lifts the bridge.
 func _build_centerline() -> void:
-	var fine := 8192
+	var fine := settings.fine_samples
 	var flat := PackedVector3Array()
 	var cumulative := PackedFloat64Array()
 	var total := 0.0
 	for k in fine + 1:
-		var t := start_t + TAU * k / fine
-		var p := Vector3(half_length * cos(t), 0.0, half_width * sin(2.0 * t))
+		var t := settings.start_t + TAU * k / fine
+		var p := Vector3(settings.half_length * cos(t), 0.0, settings.half_width * sin(2.0 * t))
 		if k > 0:
 			total += p.distance_to(flat[k - 1])
 		flat.append(p)
 		cumulative.append(total)
 	length = total
 	# The bridge tops the crossing at t = π/2 (mod 2π).
-	var bridge_k := roundi(fposmod(0.5 * PI - start_t, TAU) / TAU * fine)
+	var bridge_k := roundi(fposmod(0.5 * PI - settings.start_t, TAU) / TAU * fine)
 	bridge_s = cumulative[bridge_k]
-	var count := roundi(length / sample_step)
+	var count := roundi(length / settings.sample_step)
 	_step = length / count
 	_points.resize(count)
 	var k := 0
@@ -147,18 +119,18 @@ func _build_centerline() -> void:
 
 ## Grass field under the whole circuit.
 func _build_ground() -> void:
-	var size := Vector2(half_length, half_width) * 2.0 + Vector2(600.0, 600.0)
+	var size := Vector2(settings.half_length, settings.half_width) * 2.0 + Vector2.ONE * 2.0 * settings.ground_margin
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/grid_ground.gdshader")
-	material.set_shader_parameter(&"base_color", Color(0.33, 0.45, 0.24))
-	material.set_shader_parameter(&"line_color", Color(0.3, 0.42, 0.22))
-	material.set_shader_parameter(&"major_color", Color(0.38, 0.5, 0.28))
+	material.set_shader_parameter(&"base_color", settings.grass_color)
+	material.set_shader_parameter(&"line_color", settings.grass_line_color)
+	material.set_shader_parameter(&"major_color", settings.grass_major_color)
 	var plane := PlaneMesh.new()
 	plane.size = size
 	plane.material = material
 	var body := StaticBody3D.new()
 	body.name = "Ground"
-	body.position.y = -0.02
+	body.position.y = -settings.ground_depth
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = plane
 	body.add_child(mesh)
@@ -175,7 +147,7 @@ func _build_ground() -> void:
 ## the same triangles, and guard rails.
 func _build_road() -> void:
 	var count := _points.size()
-	var half := road_width * 0.5 + shoulder_width
+	var half := settings.road_width * 0.5 + settings.shoulder_width
 	var top := SurfaceTool.new()
 	var sides := SurfaceTool.new()
 	for st in [top, sides]:
@@ -192,7 +164,7 @@ func _build_road() -> void:
 		var l1 := Vector3.UP.cross(t1).normalized()
 		var n0 := t0.cross(l0).normalized()
 		var n1 := t1.cross(l1).normalized()
-		var down := Vector3.DOWN * deck_thickness
+		var down := Vector3.DOWN * settings.deck_thickness
 		# Surface: UV.x across (m, + to the left), UV.y along the lap (m).
 		_quad(top, [c0 + l0 * half, c0 - l0 * half, c1 + l1 * half, c1 - l1 * half],
 				[n0, n0, n1, n1],
@@ -206,9 +178,9 @@ func _build_road() -> void:
 				[-n0, -n0, -n1, -n1], [])
 	var road_material := ShaderMaterial.new()
 	road_material.shader = preload("res://shaders/road.gdshader")
-	road_material.set_shader_parameter(&"road_half_width", road_width * 0.5)
+	road_material.set_shader_parameter(&"road_half_width", settings.road_width * 0.5)
 	top.set_material(road_material)
-	sides.set_material(_plain_material(Color(0.6, 0.6, 0.58)))
+	sides.set_material(_plain_material(settings.concrete_color))
 	var mesh := ArrayMesh.new()
 	for st in [top, sides]:
 		st.commit(mesh)
@@ -233,19 +205,19 @@ func _build_rails() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Rails"
 	body.physics_material_override = PhysicsMaterial.new()
-	body.physics_material_override.friction = rail_friction
+	body.physics_material_override.friction = settings.rail_friction
 	var box := BoxMesh.new()
-	box.material = _plain_material(Color(0.78, 0.79, 0.8))
+	box.material = _plain_material(settings.rail_color)
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = box
 	var transforms: Array[Transform3D] = []
-	var offset := road_width * 0.5 + shoulder_width - rail_thickness * 0.5
+	var offset := settings.road_width * 0.5 + settings.shoulder_width - settings.rail_thickness * 0.5
 	var count := _points.size()
 	for i in count:
 		var c0 := _points[i]
 		var c1 := _points[(i + 1) % count]
-		if minf(c0.y, c1.y) <= rail_min_height:
+		if minf(c0.y, c1.y) <= settings.rail_min_height:
 			continue
 		var l0 := Vector3.UP.cross(tangent_at(i * _step)).normalized()
 		var l1 := Vector3.UP.cross(tangent_at((i + 1) * _step)).normalized()
@@ -255,10 +227,11 @@ func _build_rails() -> void:
 			var z := (e1 - e0).normalized()
 			var x := Vector3.UP.cross(z).normalized()
 			var y := z.cross(x)
-			# Scaled unit box, sunk 0.1 m into the deck and overlapping the
-			# next one by 0.1 m so there is no seam to catch on.
-			var size := Vector3(rail_thickness, rail_height + 0.1, e0.distance_to(e1) + 0.1)
-			var center := (e0 + e1) * 0.5 + y * (rail_height - 0.1) * 0.5
+			# Scaled unit box, sunk into the deck and overlapping the next
+			# one so there is no seam to catch on.
+			var size := Vector3(settings.rail_thickness, settings.rail_height + settings.rail_sink,
+					e0.distance_to(e1) + settings.rail_overlap)
+			var center := (e0 + e1) * 0.5 + y * (settings.rail_height - settings.rail_sink) * 0.5
 			var shape := CollisionShape3D.new()
 			var collider := BoxShape3D.new()
 			collider.size = size
@@ -280,17 +253,17 @@ func _build_rails() -> void:
 func _build_pillars() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Pillars"
-	var material := _plain_material(Color(0.6, 0.6, 0.58))
-	var clearance := road_width * 0.5 + shoulder_width + 2.0
+	var material := _plain_material(settings.concrete_color)
+	var clearance := settings.road_width * 0.5 + settings.shoulder_width + settings.pillar_clearance
 	var s := 0.0
 	while s < length:
 		var p := point_at(s)
-		var h := p.y - deck_thickness
-		if p.y > pillar_min_height and _distance_to_other_pass(p, s) > clearance:
+		var h := p.y - settings.deck_thickness
+		if p.y > settings.pillar_min_height and _distance_to_other_pass(p, s) > clearance:
 			var mesh := MeshInstance3D.new()
 			var cylinder := CylinderMesh.new()
-			cylinder.top_radius = 0.6
-			cylinder.bottom_radius = 0.6
+			cylinder.top_radius = settings.pillar_radius
+			cylinder.bottom_radius = settings.pillar_radius
 			cylinder.height = h
 			cylinder.material = material
 			mesh.mesh = cylinder
@@ -298,12 +271,12 @@ func _build_pillars() -> void:
 			body.add_child(mesh)
 			var shape := CollisionShape3D.new()
 			var collider := CylinderShape3D.new()
-			collider.radius = 0.6
+			collider.radius = settings.pillar_radius
 			collider.height = h
 			shape.shape = collider
 			shape.position = mesh.position
 			body.add_child(shape)
-		s += pillar_spacing
+		s += settings.pillar_spacing
 	add_child(body)
 
 
@@ -313,7 +286,7 @@ func _distance_to_other_pass(p: Vector3, s: float) -> float:
 	var best := INF
 	for i in _points.size():
 		var d := absf(fposmod(i * _step - s + length * 0.5, length) - length * 0.5)
-		if d > 100.0:
+		if d > settings.other_pass_distance:
 			best = minf(best, Vector2(_points[i].x - p.x, _points[i].z - p.z).length())
 	return best
 
@@ -322,7 +295,7 @@ func _distance_to_other_pass(p: Vector3, s: float) -> float:
 func _plain_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.9
+	material.roughness = settings.material_roughness
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material
 
