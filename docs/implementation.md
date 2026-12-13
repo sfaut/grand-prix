@@ -74,7 +74,15 @@ One ray per wheel, cast along the car's down axis from an anchor `anchor_height`
 
 ### Gearbox
 
-Automatic: up a gear above `upshift_rpm`, down below `downshift_rpm` (set low, 7 500 rpm, so the car doesn't drop to first while braking into a corner).
+Automatic, in `Car._update_gearbox`, deciding as a driver would:
+
+- **Road rpm**: decisions use `road_rpm(g)`, the engine speed that the car's road speed gives in gear g when the driven wheels grip: `|speed| / driven_radius × gear_ratio × final_drive × 60 / 2π`. They ignore the actual engine speed, which spinning wheels raise without the car going faster. Deciding on it, a flat-out start ended in fifth gear at 10 km/h. Now a spinning car stays in its gear and runs on the rev limiter until the wheels grip.
+- **Up** a gear when the road rpm in the current gear exceeds `upshift_rpm` (13 800 rpm).
+- **Down** a gear when the road rpm falls below `downshift_rpm` (7 500 rpm, low so the car doesn't drop to first while braking into a corner), provided the lower gear's road rpm stays below `upshift_rpm` (no shift straight back up).
+- **Shift time**: a change takes `shift_time` (60 ms), during which the engine's drive is cut, as on a sequential racing gearbox; the new gear engages at the end.
+- **Rev limiter**: at `redline_rpm` (14 500) the engine torque is cut, which lets spinning wheels slow down.
+
+Flat out from a standstill, the car stays in first up to about 113 km/h, the wheels spinning less and less (138 % slip at 50 km/h, 19 % at 100 km/h).
 
 **Reverse**: at a stop (below 0.5 m/s), holding the brake (> 0.5) without throttle for 0.4 s engages reverse. In reverse the pedals swap: brake drives, throttle brakes. Throttle at a stop goes back to first.
 
@@ -133,7 +141,8 @@ Current values of `CarSetup` (prototype 01):
 | | `reverse_ratio` | 3.0 | |
 | | `final_drive` | 5.4 | |
 | | `efficiency` | 0.9 | |
-| | `upshift_rpm` / `downshift_rpm` | 13 800 / 7 500 | |
+| | `upshift_rpm` / `downshift_rpm` | 13 800 / 7 500 | Compared with the road rpm |
+| | `shift_time` | 0.06 s | Drive cut during a gear change |
 | Wheels | `wheel_inertia_front` / `rear` | 0.9 / 1.2 kg·m² | |
 | Brakes | `brake_torque_front` / `rear` | 2 600 / 1 900 N·m | Balance 58 % front |
 | Aero | `lift_area` | 3.0 m² | Downforce coefficient × area |
@@ -248,9 +257,9 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.27 s) |
+| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.47 s) |
 | Top speed after 30 s | 290–350 km/h | 308 km/h, sixth gear |
-| Braking from top speed | within 150 m | 122.8 m, 3.78 s |
+| Braking from top speed | within 150 m | 122.6 m, 3.76 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
 | Circle at 90 km/h | above 1.2 g | 1.52 g |
 | No spin in the circle | sideslip below 10° | 0.84° |
