@@ -5,8 +5,8 @@ extends CanvasLayer
 
 ## The car to inspect.
 @export var car: Car
-## Refresh rate of the text, in updates per second.
-@export var refresh_rate := 10.0
+## Look of the overlay (settings/hud.tres).
+@export var settings: HudSettings = preload("res://settings/hud.tres")
 
 ## Text block holding the readout.
 var _label: Label
@@ -16,18 +16,12 @@ var _elapsed := 0.0
 
 func _ready() -> void:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 12)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.06, 0.07, 0.78)
-	style.set_content_margin_all(10)
-	style.set_corner_radius_all(6)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.position = Vector2(settings.screen_margin, settings.screen_margin)
+	panel.add_theme_stylebox_override(&"panel", settings.panel_style())
 	_label = Label.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Consolas", "Menlo", "monospace"])
-	_label.add_theme_font_override(&"font", font)
-	_label.add_theme_font_size_override(&"font_size", 13)
-	_label.add_theme_color_override(&"font_color", Color(0.9, 0.93, 0.95))
+	_label.add_theme_font_override(&"font", settings.font())
+	_label.add_theme_font_size_override(&"font_size", settings.telemetry_font_size)
+	_label.add_theme_color_override(&"font_color", settings.text_color)
 	panel.add_child(_label)
 	add_child(panel)
 
@@ -36,7 +30,7 @@ func _process(delta: float) -> void:
 	if InputMap.has_action(&"toggle_telemetry") and Input.is_action_just_pressed(&"toggle_telemetry"):
 		visible = not visible
 	_elapsed += delta
-	if not visible or car == null or _elapsed < 1.0 / refresh_rate:
+	if not visible or car == null or _elapsed < 1.0 / settings.telemetry_refresh_rate:
 		return
 	_elapsed = 0.0
 	_label.text = describe(car)

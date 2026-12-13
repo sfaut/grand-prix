@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="HudSettings" format=3]
+
+[ext_resource type="Script" path="res://ui/hud_settings.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+panel_color = Color(0.05, 0.06, 0.07, 0.78)
+font_names = PackedStringArray("Consolas", "Menlo", "monospace")
+panel_padding = 10
+panel_corner = 6
+text_color = Color(0.9, 0.93, 0.95, 1.0)
+screen_margin = 12.0
+lap_font_size = 18
+light_font_size = 20
+light_spacing = 18
+light_slip_factor = 1.5
+light_off = Color(0.35, 0.37, 0.4, 1.0)
+light_spin = Color(1.0, 0.62, 0.1, 1.0)
+light_lock = Color(1.0, 0.25, 0.2, 1.0)
+minimap_size = Vector2(300.0, 260.0)
+minimap_rotating = false
+minimap_range = 450.0
+minimap_fit_margin = 12.0
+minimap_raised_height = 1.0
+minimap_point_step = 8.0
+minimap_road_width = 4.0
+minimap_outline_width = 2.0
+minimap_road_color = Color(0.78, 0.8, 0.82, 1.0)
+minimap_outline_color = Color(0.05, 0.06, 0.07, 1.0)
+minimap_car_color = Color(0.95, 0.76, 0.19, 1.0)
+minimap_car_length = 15.0
+minimap_car_width = 12.0
+minimap_start_length = 14.0
+minimap_start_width = 2.0
+telemetry_font_size = 13
+telemetry_refresh_rate = 10.0

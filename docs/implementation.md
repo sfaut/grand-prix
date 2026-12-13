@@ -235,7 +235,7 @@ Code: `camera/car_camera.gd` (`CarCamera`). C or Y switches views.
 
 ## Telemetry
 
-`ui/telemetry.gd` (`Telemetry`, a `CanvasLayer`), toggled with F3, T or Back: speed, gear, rpm, engine torque, pedals, steering, downforce, then per wheel the load, suspension travel, spin, slip ratio, slip angle and tyre forces. `Telemetry.describe(car)` builds the same text for the autotest trace. It refreshes 10 times a second.
+`ui/telemetry.gd` (`Telemetry`, a `CanvasLayer`), toggled with F3, T or Back: speed, gear, rpm, engine torque, pedals, steering, downforce, then per wheel the load, suspension travel, spin, slip ratio, slip angle and tyre forces. `Telemetry.describe(car)` builds the same text for the autotest trace. It refreshes `telemetry_refresh_rate` times a second (10) and shares the look of the race overlay ([Overlay settings](#overlay-settings)).
 
 ## Scenes
 
@@ -283,13 +283,50 @@ Code: `track/figure_eight_track.gd` (`FigureEightTrack`), `shaders/road.gdshader
 
 ## Race overlay
 
-`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), and the minimap in the bottom right corner (300 × 260 px).
+`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), and the minimap in the bottom right corner (`minimap_size`, 300 × 260 px).
 
 `ui/minimap.gd` (`Minimap`, a `Control` that draws itself):
 
 - the road is a polyline of points every 8 m; the stretches higher than 1 m are drawn last with a dark outline, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car;
 - screen x is −world x and screen y is −world z, so the car's left is the screen's left when it heads up;
-- **fixed** mode fits the whole track; **rotating** mode centers the car with its heading up, showing `rotating_range` (450 m) to the edge; M or the D-pad up switches. The rotating map is clipped to its frame (`clip_contents`).
+- **fixed** mode fits the whole track; **rotating** mode centers the car with its heading up, showing `minimap_range` (450 m) to the edge; `minimap_rotating` sets the mode at start, M or the D-pad up switches. The rotating map is clipped to its frame (`clip_contents`).
+
+### Overlay settings
+
+`settings/hud.tres` (`HudSettings`, declared in `ui/hud_settings.gd`), loaded by `Hud.settings`, which hands it to the minimap, and `Telemetry.settings`. Keep this table in step with the file:
+
+| Group | Parameter | Value | Role |
+| --- | --- | --- | --- |
+| Panels | `panel_color` | (0.05, 0.06, 0.07, 0.78) | Background of the overlay panels (red, green, blue, opacity). |
+|  | `font_names` | Consolas, Menlo, monospace | Fonts of the overlay text, the first one installed wins. |
+|  | `panel_padding` | 10 px | Space between a panel edge and its text. |
+|  | `panel_corner` | 6 px | Corner radius of the panels. |
+|  | `text_color` | (0.9, 0.93, 0.95, 1) | Color of the overlay text. |
+|  | `screen_margin` | 12 px | Distance from the screen edges to the panels. |
+| Lap times | `lap_font_size` | 18 px | Text size of the lap times. |
+| Warning lights | `light_font_size` | 20 px | Text size of the warning lights. |
+|  | `light_spacing` | 18 px | Space between the warning lights. |
+|  | `light_slip_factor` | 1.5 | Slip ratio beyond which a wheel counts as spinning (or, negative, locking), as a multiple of the tyre's peak slip ratio. |
+|  | `light_off` | (0.35, 0.37, 0.4, 1) | Color of a warning light that is off. |
+|  | `light_spin` | (1, 0.62, 0.1, 1) | Color of the SPIN light when on. |
+|  | `light_lock` | (1, 0.25, 0.2, 1) | Color of the LOCK light when on. |
+| Minimap | `minimap_size` | (300, 260) px | Size of the minimap. |
+|  | `minimap_rotating` | false | Mode at start: rotating (centered on the car, heading up) instead of fixed. |
+|  | `minimap_range` | 450 m | Distance from the car to the edge of the minimap in rotating mode. |
+|  | `minimap_fit_margin` | 12 px | Margin around the whole track in fixed mode. |
+|  | `minimap_raised_height` | 1 m | Road height above which a stretch is drawn as raised (over the road beneath). |
+|  | `minimap_point_step` | 8 m | Distance between the points of the drawn road. |
+|  | `minimap_road_width` | 4 px | Width of the drawn road. |
+|  | `minimap_outline_width` | 2 px | Width of the outline on each side of a raised stretch. |
+|  | `minimap_road_color` | (0.78, 0.8, 0.82, 1) | Color of the road. |
+|  | `minimap_outline_color` | (0.05, 0.06, 0.07, 1) | Outline of the raised road. |
+|  | `minimap_car_color` | (0.95, 0.76, 0.19, 1) | Color of the car marker and of the start line. |
+|  | `minimap_car_length` | 15 px | Length of the car marker. |
+|  | `minimap_car_width` | 12 px | Width of the car marker. |
+|  | `minimap_start_length` | 14 px | Length of the start line tick. |
+|  | `minimap_start_width` | 2 px | Width of the start line tick. |
+| Telemetry | `telemetry_font_size` | 13 px | Text size of the telemetry. |
+|  | `telemetry_refresh_rate` | 10 updates per second | Refresh rate of the telemetry text. |
 
 ## Computer driver
 
