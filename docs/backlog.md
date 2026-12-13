@@ -7,6 +7,10 @@ Ideas and requests set aside for later. Each entry says what is wanted and, when
 - **Steering wheel that follows the controls.** A wheel in the cockpit turns with the steering input (a lock-to-lock ratio to choose, about 2× the road-wheel angle reads well). The configurator would model it as its own part (`part=steering_wheel` in the extras) so Godot can rotate it around its column axis.
 - **Driver's hands on the wheel.** Hands (gloves) attached to the wheel rim at about 9 and 3 o'clock, turning with it. Later: let go with one hand on gear changes.
 
+## Collision
+
+- **One collision shape per part.** Replace the car's single body box and wheel boxes with one convex hull per part of the .glb, computed at import (about 50 hulls). A breaking part then takes its hull away. The tyres keep a raised shape that never touches the ground, so it does not fight the suspension rays.
+
 ## Driving aids
 
 To build once the base physics model is right: the car must first drive well without them.
