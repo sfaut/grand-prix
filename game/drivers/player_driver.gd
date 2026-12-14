@@ -2,10 +2,11 @@ class_name PlayerDriver
 extends Node
 ## Drives a car from the keyboard or a gamepad.
 ##
-## Keyboard: arrows or WASD, R to reset. Gamepad: right trigger throttle,
-## left trigger brake, left stick steering, Start to reset. Keyboard steering
-## is smoothed, and the steering range narrows with speed (a gamepad or a key
-## can't dose small angles at high speed like a wheel can).
+## Bindings in settings/controls.tres. The keyboard throttle and steering are
+## smoothed (a key is all or nothing), and the steering range narrows with
+## speed (a gamepad or a key can't dose small angles at high speed like a
+## wheel can). The gearbox starts automatic; a shift up or down while moving
+## makes it manual, and the gearbox toggle switches between the two.
 
 
 ## The car to drive.
@@ -15,6 +16,8 @@ extends Node
 
 ## Smoothed keyboard steering, -1 to 1.
 var _key_steer := 0.0
+## Smoothed keyboard throttle, 0 to 1.
+var _key_throttle := 0.0
 
 
 func _ready() -> void:
@@ -25,13 +28,22 @@ func _physics_process(delta: float) -> void:
 	if car == null:
 		return
 	var c := car.controls
-	c.throttle = Input.get_action_strength(&"accelerate")
+	var has_pad := Input.get_connected_joypads().size() > 0
+	var trigger := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) if has_pad else 0.0
+	var pedal := Input.get_action_strength(&"accelerate")
+	if trigger > settings.pad_deadzone:
+		c.throttle = pedal
+		_key_throttle = pedal
+	else:
+		var rate := settings.key_throttle_rate if pedal > _key_throttle else settings.key_throttle_release_rate
+		_key_throttle = move_toward(_key_throttle, pedal, rate * delta)
+		c.throttle = _key_throttle
 	c.brake = Input.get_action_strength(&"brake")
 	if Input.is_action_just_pressed(&"reset_car"):
 		c.reset = true
 	_read_gearbox(c)
 
-	var pad := Input.get_joy_axis(0, JOY_AXIS_LEFT_X) if Input.get_connected_joypads().size() > 0 else 0.0
+	var pad := Input.get_joy_axis(0, JOY_AXIS_LEFT_X) if has_pad else 0.0
 	var steer: float
 	if absf(pad) > settings.pad_deadzone:
 		steer = pad

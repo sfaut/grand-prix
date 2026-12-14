@@ -175,9 +175,11 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 
 | Group | Parameter | Value | Role |
 | --- | --- | --- | --- |
+| Keyboard throttle | `key_throttle_rate` | 4 full travel per second | Speed of the keyboard throttle towards full: a key is all or nothing, and a foot takes a moment to press the pedal down. |
+|  | `key_throttle_release_rate` | 10 full travel per second | Speed of the keyboard throttle back to closed. |
 | Keyboard steering | `key_steer_rate` | 3 full locks per second | Speed of the keyboard steering towards the key's lock. |
 |  | `key_return_rate` | 5 full locks per second | Speed of the keyboard steering back to center. |
-| Gamepad | `pad_deadzone` | 0.08 | Stick deflection below which the gamepad steering is ignored (0 to 1). |
+| Gamepad | `pad_deadzone` | 0.08 | Stick or trigger travel below which the gamepad is ignored, and the keyboard used (0 to 1). |
 | Steering range | `steer_range_speed` | 70 m/s | Speed at which the steering range reaches its minimum. |
 |  | `steer_range_min` | 0.35 | Share of the steering range kept at steer_range_speed: a key or a stick cannot dose small angles at speed like a wheel can. |
 

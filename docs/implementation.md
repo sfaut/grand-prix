@@ -121,10 +121,10 @@ Their values: `settings/sounds/v10.tres` and `settings/tyre_effects.tres`, expla
 
 - `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions with the bindings of `settings/controls.tres` ([Controls](../game/settings/README.md#controls)), so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap`, `shift_up`, `shift_down`, `toggle_gearbox`. A binding names a key, a gamepad button or a gamepad axis (`key:W`, `button:start`, `axis:trigger_right`); an unknown one is reported at startup.
 - A driver is a node that writes a car's `CarControls` every physics step.
-- `PlayerDriver`: triggers and stick read as is; keyboard steering moves towards the key's target at 3 locks/s and back to center at 5 locks/s. The steering range narrows with speed, down to 35 % at 70 m/s, since a key or a stick can't dose small angles at high speed like a wheel can.
+- `PlayerDriver`: triggers and stick read as is. A key is all or nothing, so the keyboard throttle opens at 4 full travels per second (0.25 s to full, as a foot pressing the pedal) and closes at 10; keyboard steering moves towards the key's target at 3 locks/s and back to center at 5 locks/s. It reads the gearbox actions: shift up, shift down, and the toggle between automatic and manual. The steering range narrows with speed, down to 35 % at 70 m/s, since a key or a stick can't dose small angles at high speed like a wheel can.
 - `TrackDriver`: the computer driver (`--driver=ai`), see [Computer driver](#computer-driver).
 - `AutotestDriver`: see [Checks](#checks).
-- The keyboard gives the throttle and brake at 0 or 100 %. At full throttle in first or second gear the engine pushes about twice what the rear tyres transmit, as on a real single-seater: the car is traction-limited at low speed, and full throttle out of a slow corner spins it. A gamepad trigger doses the throttle.
+- The keyboard gives the brake at 0 or 100 %, and the throttle at 100 % once pressed for 0.25 s. At full throttle in first or second gear the engine pushes about twice what the rear tyres transmit, as on a real single-seater: the car is traction-limited at low speed, and full throttle out of a slow corner spins it. A gamepad trigger doses the throttle.
 
 Their values: `settings/player_driver.tres` and `settings/controls.tres`, explained in [the settings guide](../game/settings/README.md#player-driver).
 

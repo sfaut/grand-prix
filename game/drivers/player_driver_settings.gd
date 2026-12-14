@@ -1,11 +1,18 @@
 class_name PlayerDriverSettings
 extends Resource
-## Settings of the player driver: keyboard steering and steering range.
+## Settings of the player driver: keyboard throttle and steering, steering range.
 ##
 ## The values live in settings/player_driver.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.
+
+@export_group("Keyboard throttle")
+## Speed of the keyboard throttle towards full, in full travel per second: a
+## key is all or nothing, and a foot takes a moment to press the pedal down.
+@export var key_throttle_rate := 0.0
+## Speed of the keyboard throttle back to closed, in full travel per second.
+@export var key_throttle_release_rate := 0.0
 
 @export_group("Keyboard steering")
 ## Speed of the keyboard steering towards the key's lock, in full locks per
@@ -15,7 +22,8 @@ extends Resource
 @export var key_return_rate := 0.0
 
 @export_group("Gamepad")
-## Stick deflection below which the gamepad steering is ignored (0 to 1).
+## Stick or trigger travel below which the gamepad is ignored, and the keyboard
+## used (0 to 1).
 @export var pad_deadzone := 0.0
 
 @export_group("Steering range")
