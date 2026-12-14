@@ -184,7 +184,7 @@ Its values: `settings/race.tres`, explained in [the settings guide](../game/sett
 
 ## Race overlay
 
-`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), the dashboard in the bottom left corner and the minimap in the bottom right one (`minimap_size`, 240 × 240 px).
+`ui/hud.gd` (`Hud`, a `CanvasLayer`) shows the lap times in the top right corner (lap number, time of the lap under way, marked "(void)" after a reset, last and best laps), the SPIN and LOCK warning lights at the top center (see [Wheelspin cues](#wheelspin-cues)), the dashboard in the bottom left corner and the minimap in the bottom right one (`minimap_size`, 320 × 320 px).
 
 `ui/dashboard.gd` (`Dashboard`, a `Control` that draws itself):
 
@@ -196,7 +196,7 @@ Its values: `settings/race.tres`, explained in [the settings guide](../game/sett
 
 - it has no background, over the scene; the road is a polyline of points every 8 m with a dark outline, which keeps it readable over the sky or the grass; the stretches higher than 1 m are drawn last, outline included, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car (its position at the arrow's centroid);
 - screen x is −world x and screen y is −world z, so the car's left is the screen's left when it heads up;
-- **rotating** mode (at start, `minimap_rotating`) is a round map centered on the car with its heading up, showing `minimap_range` (300 m) to the edge; each road segment is cut where it leaves the circle. **Fixed** mode fits the whole track, north up. M or the D-pad up switches.
+- **rotating** mode (at start, `minimap_rotating`) turns the whole track so that the car's heading points up, around the center of the track, at a scale that fits the farthest road point in the circle of the map: the track is never cut, whatever the rotation. **Fixed** mode fits the whole track, north up. M or the D-pad up switches.
 
 Its values: `settings/hud.tres`, explained in [the settings guide](../game/settings/README.md#overlays).
 
