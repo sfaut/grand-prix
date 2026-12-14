@@ -8,9 +8,13 @@ extends Resource
 ## every value equal to its default, and the file must hold them all.
 ##
 ## Each binding is a string "<kind>:<name>":
-## - "key:<name>": a keyboard key, by its position on a QWERTY keyboard (so W
-##   is the key under 2 whatever the layout), named as Godot names keys
-##   ("W", "Up", "F3", "Space");
+## - "key:<name>": a keyboard key by its position, named after the QWERTY key
+##   at that position as Godot names keys ("W", "Up", "F3", "Space"): "key:W"
+##   is the key under 2 whatever the layout, Z on an AZERTY keyboard. Suited
+##   to the driving keys, whose layout matters;
+## - "label:<name>": a keyboard key by the letter printed on it, wherever the
+##   layout puts it: "label:M" is the M key on QWERTY and AZERTY alike. Suited
+##   to keys chosen for their initial;
 ## - "button:<name>": a gamepad button, see InputSetup.BUTTONS;
 ## - "axis:<name>": a gamepad axis pushed one way, see InputSetup.AXES.
 

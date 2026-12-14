@@ -148,7 +148,8 @@ Before `max_travel`, `max_damper_speed` and the wheel boxes, grazing the bridge 
 
 `settings/controls.tres` (`ControlsSettings`, declared in `drivers/controls_settings.gd`), read by `InputSetup.register()`. Each action lists its bindings, each a string `"<kind>:<name>"`:
 
-- `key:<name>`: a keyboard key by its position on a QWERTY keyboard (W is the key under 2 whatever the layout), named as Godot names keys: `W`, `Up`, `F3`, `Space`, `Escape`…;
+- `key:<name>`: a keyboard key by its position, named after the QWERTY key at that position as Godot names keys (`W`, `Up`, `F3`, `Space`, `Backspace`…): `key:W` is the key under 2 whatever the layout, Z on an AZERTY keyboard, so `key:W`, `key:A`, `key:S`, `key:D` give ZQSD on AZERTY. Suited to the driving keys, whose layout matters;
+- `label:<name>`: a keyboard key by the letter printed on it, wherever the layout puts it: `label:M` is the M key on QWERTY and AZERTY alike. Suited to keys chosen for their initial (Camera, Telemetry, Gearbox, Map);
 - `button:<name>`: a gamepad button, `a`, `b`, `x`, `y` (bottom, right, left and top face buttons), `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up`, `dpad_down`, `dpad_left`, `dpad_right`;
 - `axis:<name>`: a gamepad axis pushed one way, `trigger_left`, `trigger_right`, `left_left`, `left_right`, `left_up`, `left_down`, and the same for `right_…`.
 
@@ -163,10 +164,10 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 |  | `reset_car` | `key:Backspace`, `button:start` | Put the car back on the road. |
 | Gearbox | `shift_up` | `key:R`, `key:U`, `key:PageUp`, `button:right_shoulder` | Shift up; from reverse at a stop, engage first. |
 |  | `shift_down` | `key:F`, `key:H`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
-|  | `toggle_gearbox` | `key:G`, `button:dpad_down` | Switch the gearbox between automatic and manual. |
-| Views | `switch_camera` | `key:C`, `button:y` | Switch between the chase and cockpit views. |
-|  | `toggle_telemetry` | `key:F3`, `key:T`, `button:back` | Show or hide the telemetry. |
-|  | `toggle_minimap` | `key:M`, `button:dpad_up` | Switch the minimap between rotating and fixed. |
+|  | `toggle_gearbox` | `label:G`, `button:dpad_down` | Switch the gearbox between automatic and manual. |
+| Views | `switch_camera` | `label:C`, `button:y` | Switch between the chase and cockpit views. |
+|  | `toggle_telemetry` | `key:F3`, `label:T`, `button:back` | Show or hide the telemetry. |
+|  | `toggle_minimap` | `label:M`, `button:dpad_up` | Switch the minimap between rotating and fixed. |
 | Response | `deadzone` | 0.1 | Share of a trigger or stick travel below which an action is not pressed (0 to 1). |
 
 ## Player driver

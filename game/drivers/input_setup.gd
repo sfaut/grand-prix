@@ -54,18 +54,23 @@ static func register(controls: ControlsSettings = null) -> void:
 				push_error("Controls: unknown binding \"%s\" for %s" % [binding, action])
 
 
-## Builds the input event of a binding ("key:W", "button:start",
+## Builds the input event of a binding ("key:W", "label:M", "button:start",
 ## "axis:trigger_right"), or null if it names nothing known.
 static func _event(binding: String) -> InputEvent:
 	var kind := binding.get_slice(":", 0)
 	var name := binding.get_slice(":", 1)
 	match kind:
-		"key":
+		"key", "label":
 			var keycode := OS.find_keycode_from_string(name)
 			if keycode == KEY_NONE:
 				return null
 			var key := InputEventKey.new()
-			key.physical_keycode = keycode
+			# "key" is a position on the keyboard, "label" the letter printed
+			# on the key, whatever its position in the layout.
+			if kind == "key":
+				key.physical_keycode = keycode
+			else:
+				key.keycode = keycode
 			return key
 		"button":
 			if not BUTTONS.has(name):
