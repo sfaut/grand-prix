@@ -47,7 +47,7 @@ Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep thi
 | | `peak_slip_angle` | 0.10 (tan) | About 5.7° |
 | | `tyre_shape_longitudinal` | 1.4 | Drop after the peak: 81 % left spinning or locked |
 | | `tyre_shape_lateral` | 1.25 | 92 % left in a full slide |
-| | `rolling_resistance` | 0.02 | Share of the load that resists rolling |
+| | `rolling_resistance` | 0.03 | Share of the load that resists rolling |
 | | `slip_speed_floor` | 5 m/s | |
 | Steering | `max_steer_angle` | 20° | |
 | Engine | `torque_curve` | 110 N·m at 3 000 rpm, 220 at 6 000, 320 at 9 000, 370 at 11 500, 355 at 13 500, 320 at 14 500 | |
@@ -59,7 +59,7 @@ Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep thi
 | | `reverse_ratio` | 3.0 | |
 | | `final_drive` | 5.4 | |
 | | `efficiency` | 0.9 | |
-| | `drivetrain_drag` | 15 N·m | Gearbox and differential drag at each driven wheel; slows a coasting car once the clutch is open |
+| | `drivetrain_drag` | 30 N·m | Gearbox and differential drag at each driven wheel; slows a coasting car once the clutch is open |
 | | `upshift_rpm` / `downshift_rpm` | 13 800 / 7 500 | Compared with the road rpm |
 | | `shift_time` | 0.06 s | Drive cut during a gear change |
 | Wheels | `wheel_inertia_front` / `rear` | 0.9 / 1.2 kg·m² | |

@@ -76,8 +76,8 @@ One ray per wheel, cast along the car's down axis from an anchor `anchor_height`
 - **Torque to the wheels**: `engine_torque × gear_ratio × final_drive × efficiency`, split evenly between driven wheels (open differential without slip transfer).
 - **Inertia**: with the clutch locked, each driven wheel adds its share of the engine inertia seen through the gearbox, `engine_inertia × ratio² / driven_count`. Low gears therefore accelerate the wheels more slowly.
 - **Spin integration** is implicit: the tyre force reacts so strongly to spin that an explicit step oscillates. The tyre force's slope with respect to spin is measured numerically (a nudge of `spin_epsilon` = 0.05 rad/s) and added to the inertia for the step: `ω += dt·(T − Fx·r) / (I + dt·stiffness)`.
-- **Brakes, rolling resistance and drivetrain drag** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`, plus `drivetrain_drag` (15 N·m, gearbox and differential losses) on the driven wheels. They keep a car at rest still on a slope and slow a coasting car.
-- **Coasting**: with the throttle released from 100 km/h, the engine brakes the car down to about 23 km/h, where the clutch opens at idle in first; it then rolls free, slowed only by rolling resistance and drivetrain drag (about 0.35 m/s²). It stops after 29 s, 37 s from 200 km/h; before the drivetrain drag and the engine friction at low rpm, it took 61 s from 100 km/h.
+- **Brakes, rolling resistance and drivetrain drag** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`, plus `drivetrain_drag` (30 N·m, gearbox and differential losses) on the driven wheels. They keep a car at rest still on a slope and slow a coasting car.
+- **Coasting**: with the throttle released from 100 km/h, the engine brakes the car down to about 23 km/h, where the clutch opens at idle in first; it then rolls free, slowed only by rolling resistance (0.03, the high end of the estimates for warm slicks) and drivetrain drag, about 0.6 m/s². It stops after 20.5 s, 27.6 s from 200 km/h; before the drivetrain drag and the engine friction at low rpm, it took 61 s from 100 km/h.
 
 ### Gearbox
 
@@ -100,7 +100,7 @@ Flat out from a standstill, the car stays in first up to about 113 km/h, the whe
 ### Aerodynamics
 
 - **Downforce**: `½·ρ·v²·lift_area`, along the car's down axis, split between points over the front and rear axles by `aero_front_share`. More front share sharpens the turn-in at speed.
-- **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 303 km/h in sixth.
+- **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 296 km/h in sixth.
 
 Values shared by every car (suspension limits, gearbox automation, collision, numerics): `settings/physics.tres`, explained in [the settings guide](../game/settings/README.md#general-physics). The values of each car, with tuning tips: `settings/cars/<car>.tres`, explained in [the settings guide](../game/settings/README.md#car-setup).
 
@@ -207,7 +207,7 @@ Its values: `settings/hud.tres`, explained in [the settings guide](../game/setti
 - **Steering**: pure pursuit towards the centerline point `aim_base` (8 m) + `aim_time` (0.5 s) of travel ahead.
 - **Speed**: probes the centerline radius every `probe_step` (10 m) up to the braking distance ahead plus `horizon_extra`. Each probe allows `√(corner_grip × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × braking × d)` now (18 m/s²), capped at `max_speed` (85 m/s). Over the target speed it brakes in proportion to the excess.
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
-- It laps in 36.0 s (38.6 s for the first lap, from a standing start).
+- It laps in 36.1 s (38.7 s for the first lap, from a standing start).
 
 Its values: `settings/ai_driver.tres`, explained in [the settings guide](../game/settings/README.md#computer-driver).
 
@@ -224,11 +224,11 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.53 s) |
-| Top speed after 30 s | 290–350 km/h | 303 km/h, sixth gear |
-| Braking from top speed | within 150 m | 119.7 m, 3.73 s |
+| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.60 s) |
+| Top speed after 30 s | 290–350 km/h | 296 km/h, sixth gear |
+| Braking from top speed | within 150 m | 115.3 m, 3.65 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
-| Circle at 90 km/h | above 1.2 g | 1.52 g |
+| Circle at 90 km/h | above 1.2 g | 1.51 g |
 | No spin in the circle | sideslip below 10° | 0.84° |
 
 Its values: `settings/autotest.tres`, explained in [the settings guide](../game/settings/README.md#autotest).
