@@ -42,13 +42,15 @@ Engine: **Godot 4.8 with GDScript**, the only Godot language that keeps the brow
 godot --path game
 ```
 
-The main scene is a figure-eight test circuit (1.9 km, one straight crossing over the other on a 7 m bridge) with the drivable prototype car. User arguments: `-- --spawn=<m>` starts that far along the lap (the bridge top is at 1122 m), `-- --camera=cockpit` starts in the cockpit view, `-- --driver=ai` lets the computer drive. The overlay shows the lap times, a rev counter with the gear and the speed, and a minimap that turns with the car. `scenes/test_ground.tscn` is a flat, endless grid.
+The main scene is a figure-eight test circuit (1.9 km, one straight crossing over the other on a 7 m bridge) with the drivable prototype car. User arguments: `-- --spawn=<m>` starts that far along the lap (the bridge top is at 1122 m), `-- --camera=cockpit` starts in the cockpit view, `-- --driver=ai` lets the computer drive. The overlay shows the lap times, a rev counter with the gear, the gearbox mode and the speed, and a minimap that turns with the car. `scenes/test_ground.tscn` is a flat, endless grid.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
 | Throttle | Up / W | Right trigger |
-| Brake (hold at a stop to reverse) | Down / S | Left trigger |
-| Steer | Left, Right / A, D | Left stick |
+| Brake | Down / S | Left trigger |
+| Steer | Left, Right | Left stick |
+| Shift up / down (a shift while moving makes the gearbox manual; at a stop, down from first is reverse) | E or Page Up / D or Page Down | Right / left shoulder |
+| Gearbox automatic or manual | G | D-pad down |
 | Reset the car on the road nearby | R | Start |
 | Chase or cockpit camera | C | Y |
 | Telemetry overlay | F3 / T | Back |

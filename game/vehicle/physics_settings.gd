@@ -23,16 +23,10 @@ extends Resource
 ## an obstacle would otherwise read as an enormous speed in a single step.
 @export var max_damper_speed := 0.0
 
-@export_group("Gearbox automation")
+@export_group("Gearbox")
 ## Speed below which the car counts as stopped, for engaging reverse or first
 ## gear, in m/s.
 @export var stop_speed := 0.0
-## Pedal position above which a pedal counts as pressed (0 to 1).
-@export var pedal_pressed := 0.0
-## Pedal position below which a pedal counts as released (0 to 1).
-@export var pedal_released := 0.0
-## How long the brake must be held at a stop before reverse engages, in s.
-@export var reverse_delay := 0.0
 
 @export_group("Collision")
 ## Clearance between the bottom of a wheel and its collision box, in m: more

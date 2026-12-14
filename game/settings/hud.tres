@@ -57,6 +57,7 @@ dash_needle_outer = 0.93
 dash_gear_font_size = 56
 dash_speed_font_size = 34
 dash_unit_font_size = 14
+dash_mode_offset = 0.34
 dash_speed_offset = 0.62
 dash_unit_gap = 22.0
 dash_font_weight = 700

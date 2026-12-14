@@ -81,7 +81,9 @@ One ray per wheel, cast along the car's down axis from an anchor `anchor_height`
 
 ### Gearbox
 
-Automatic, in `Car._update_gearbox`, deciding as a driver would:
+`Car._update_gearbox`, automatic or manual as the driver chooses (`CarControls.automatic`). The player's gearbox starts automatic; a shift up or down while moving makes it manual, and the gearbox toggle switches between the two (see [Controls and drivers](#controls-and-drivers)). The dashboard shows AUTO or MANUAL.
+
+Automatic, it decides as a driver would:
 
 - **Road rpm**: decisions use `road_rpm(g)`, the engine speed that the car's road speed gives in gear g when the driven wheels grip: `|speed| / driven_radius × gear_ratio × final_drive × 60 / 2π`. They ignore the actual engine speed, which spinning wheels raise without the car going faster. Deciding on it, a flat-out start ended in fifth gear at 10 km/h. Now a spinning car stays in its gear and runs on the rev limiter until the wheels grip.
 - **Up** a gear when the road rpm in the current gear exceeds `upshift_rpm` (13 800 rpm).
@@ -91,7 +93,9 @@ Automatic, in `Car._update_gearbox`, deciding as a driver would:
 
 Flat out from a standstill, the car stays in first up to about 113 km/h, the wheels spinning less and less (138 % slip at 50 km/h, 19 % at 100 km/h).
 
-**Reverse**: at a stop (below `stop_speed`, 0.5 m/s), holding the brake pressed (above `pedal_pressed`, 0.5) with the throttle released (below `pedal_released`, 0.1) for `reverse_delay` (0.4 s) engages reverse. In reverse the pedals swap: brake drives, throttle brakes. The throttle pressed at a stop, brake released, goes back to first. These thresholds are general physics settings.
+**Manual**: the driver's shift requests (`CarControls.shift_up` / `shift_down`, read once) change gear, with the same `shift_time`. A downshift that would send the engine past `redline_rpm` at the current road speed is refused, as a real gearbox control does. Nothing shifts by itself, so the car runs on the limiter until the driver shifts up.
+
+**Reverse**: engaged only on request, at a stop (below `stop_speed`, 0.5 m/s): a shift down from first engages reverse and a shift up from reverse engages first, in either mode. The pedals keep their roles: the throttle drives backwards, the brake brakes. Reverse used to engage by itself after the brake was held 0.4 s at a stop, with the pedals swapped: a driver braking after a spin found the brake driving the car backwards, up to 116 km/h.
 
 ### Aerodynamics
 
@@ -115,7 +119,7 @@ Their values: `settings/sounds/v10.tres` and `settings/tyre_effects.tres`, expla
 
 ## Controls and drivers
 
-- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions with the bindings of `settings/controls.tres` ([Controls](../game/settings/README.md#controls)), so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap`. A binding names a key, a gamepad button or a gamepad axis (`key:W`, `button:start`, `axis:trigger_right`); an unknown one is reported at startup.
+- `drivers/input_setup.gd` (`InputSetup.register()`) declares the input actions with the bindings of `settings/controls.tres` ([Controls](../game/settings/README.md#controls)), so the project file stays free of input bindings: `accelerate`, `brake`, `steer_left`, `steer_right`, `reset_car`, `switch_camera`, `toggle_telemetry`, `toggle_minimap`, `shift_up`, `shift_down`, `toggle_gearbox`. A binding names a key, a gamepad button or a gamepad axis (`key:W`, `button:start`, `axis:trigger_right`); an unknown one is reported at startup.
 - A driver is a node that writes a car's `CarControls` every physics step.
 - `PlayerDriver`: triggers and stick read as is; keyboard steering moves towards the key's target at 3 locks/s and back to center at 5 locks/s. The steering range narrows with speed, down to 35 % at 70 m/s, since a key or a stick can't dose small angles at high speed like a wheel can.
 - `TrackDriver`: the computer driver (`--driver=ai`), see [Computer driver](#computer-driver).

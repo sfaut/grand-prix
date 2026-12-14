@@ -89,10 +89,7 @@ Shared by every car: `vehicle/physics_settings.gd` (`PhysicsSettings`, a `Resour
 | | `bump_stiffness` | 10 | Bump stop stiffness, as a multiple of the spring rate: the car never bottoms out through the ground. |
 | | `max_travel` | 0.08 m | Largest upward travel, bump stop included. A ray that finds the ground higher (a wheel over a kerb or a rail) is clamped there; anything higher is for the collision shapes. Must stay below `wheel_box_clearance`. |
 | | `max_damper_speed` | 2 m/s | Damper speed limit. A real damper saturates, and a ray jumping onto an obstacle would otherwise read as an enormous speed in a single step. |
-| Gearbox automation | `stop_speed` | 0.5 m/s | Below it the car counts as stopped, for engaging reverse or first gear. |
-| | `pedal_pressed` | 0.5 | Pedal position above which a pedal counts as pressed. |
-| | `pedal_released` | 0.1 | Pedal position below which a pedal counts as released. |
-| | `reverse_delay` | 0.4 s | How long the brake must be held at a stop before reverse engages. |
+| Gearbox | `stop_speed` | 0.5 m/s | Below it the car counts as stopped, for engaging reverse or first gear. |
 | Collision | `wheel_box_clearance` | 0.15 m | Gap between the bottom of a wheel and its collision box, so the boxes never touch flat ground. |
 | Numerics | `spin_epsilon` | 0.05 rad/s | Nudge used to measure how fast the tyre force changes with wheel spin, for the implicit spin integration. |
 
@@ -161,9 +158,12 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 | --- | --- | --- | --- |
 | Driving | `accelerate` | `key:Up`, `key:W`, `axis:trigger_right` | Throttle. |
 |  | `brake` | `key:Down`, `key:S`, `axis:trigger_left` | Brake, and reverse when held at a stop. |
-|  | `steer_left` | `key:Left`, `key:A` | Steer left. |
-|  | `steer_right` | `key:Right`, `key:D` | Steer right. |
+|  | `steer_left` | `key:Left` | Steer left. |
+|  | `steer_right` | `key:Right` | Steer right (D shifts down, so the letter keys no longer steer). |
 |  | `reset_car` | `key:R`, `button:start` | Put the car back on the road. |
+| Gearbox | `shift_up` | `key:E`, `key:PageUp`, `button:right_shoulder` | Shift up; from reverse at a stop, engage first. |
+|  | `shift_down` | `key:D`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
+|  | `toggle_gearbox` | `key:G`, `button:dpad_down` | Switch the gearbox between automatic and manual. |
 | Views | `switch_camera` | `key:C`, `button:y` | Switch between the chase and cockpit views. |
 |  | `toggle_telemetry` | `key:F3`, `key:T`, `button:back` | Show or hide the telemetry. |
 |  | `toggle_minimap` | `key:M`, `button:dpad_up` | Switch the minimap between rotating and fixed. |
@@ -269,6 +269,7 @@ These values make a fast, clean driver; an opponent of lesser skill gets its own
 |  | `dash_needle_inner` / `dash_needle_outer` | 0.4 / 0.93 | Where the needle starts and ends, as shares of the radius from the center: it leaves the center free for the gear. |
 |  | `dash_gear_font_size` | 56 px | Text size of the gear. |
 |  | `dash_speed_font_size` / `dash_unit_font_size` | 34 / 14 px | Text size of the speed and of its unit. |
+|  | `dash_mode_offset` | 0.34 | Height of the gearbox mode (AUTO or MANUAL) below the center, as a share of the radius. |
 |  | `dash_speed_offset` | 0.62 | Height of the speed below the center, as a share of the radius. |
 |  | `dash_unit_gap` | 22 px | Distance from the speed down to its unit. |
 |  | `dash_font_weight` | 700 | Weight of the gear and speed text (400 regular, 700 bold). |

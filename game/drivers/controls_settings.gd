@@ -26,6 +26,14 @@ extends Resource
 ## Put the car back on the road.
 @export var reset_car := PackedStringArray()
 
+@export_group("Gearbox")
+## Shift up; from reverse at a stop, engage first.
+@export var shift_up := PackedStringArray()
+## Shift down; from first at a stop, engage reverse.
+@export var shift_down := PackedStringArray()
+## Switch the gearbox between automatic and manual.
+@export var toggle_gearbox := PackedStringArray()
+
 @export_group("Views")
 ## Switch between the chase and cockpit views.
 @export var switch_camera := PackedStringArray()

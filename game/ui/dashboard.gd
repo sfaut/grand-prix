@@ -63,6 +63,8 @@ func _draw() -> void:
 	# Gear, then the speed and its unit.
 	var gear := "R" if car.gear < 0 else str(car.gear)
 	_draw_centered(_bold, center, gear, s.dash_gear_font_size, s.text_color)
+	_draw_centered(_font, center + Vector2(0.0, s.dash_mode_offset * radius),
+			"AUTO" if car.controls.automatic else "MANUAL", s.dash_label_font_size, s.dash_scale_color)
 	var speed_y := center.y + s.dash_speed_offset * radius
 	_draw_centered(_bold, Vector2(center.x, speed_y), str(roundi(absf(car.speed) * 3.6)),
 			s.dash_speed_font_size, s.text_color)

@@ -9,7 +9,7 @@ extends RefCounted
 ## controls settings.
 const ACTIONS: Array[StringName] = [
 	&"accelerate", &"brake", &"steer_left", &"steer_right", &"reset_car",
-	&"switch_camera", &"toggle_telemetry", &"toggle_minimap",
+	&"shift_up", &"shift_down", &"toggle_gearbox", &"switch_camera", &"toggle_telemetry", &"toggle_minimap",
 ]
 
 ## Gamepad button names usable in a binding ("button:<name>"), SDL layout:

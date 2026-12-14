@@ -123,6 +123,9 @@ extends Resource
 ## Text size of the speed and of its unit, in px.
 @export var dash_speed_font_size := 0
 @export var dash_unit_font_size := 0
+## Height of the gearbox mode (AUTO or MANUAL) below the center, as a share of
+## the radius.
+@export var dash_mode_offset := 0.0
 ## Height of the speed below the center, as a share of the radius.
 @export var dash_speed_offset := 0.0
 ## Distance from the speed down to its unit, in px.

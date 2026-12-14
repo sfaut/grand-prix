@@ -13,3 +13,10 @@ var brake := 0.0
 var steer := 0.0
 ## Requests a reset of the car onto its spawn point.
 var reset := false
+## Gearbox mode: automatic (the car shifts) or manual (the driver shifts).
+var automatic := true
+## Requests a shift up or down, read once by the car. In a manual gearbox they
+## change gear; at a stop, in either mode, shifting down from first engages
+## reverse and shifting up from reverse engages first.
+var shift_up := false
+var shift_down := false

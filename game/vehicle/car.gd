@@ -41,8 +41,6 @@ var _spawn := Transform3D.IDENTITY
 ## transform to reset to (a track gives the nearest point of its road). When
 ## unset, a reset goes back to the spawn point.
 var reset_provider: Callable
-## Time spent stopped with the brake held, before engaging reverse, in s.
-var _reverse_timer := 0.0
 ## The clutch slips: the car is starting, with the engine held at a speed set by
 ## the throttle until the wheels catch up.
 var _clutch_slipping := true
@@ -171,30 +169,42 @@ func _average_z(group: Array) -> float:
 	return total / maxi(group.size(), 1)
 
 
-## Automatic gearbox, with reverse engaged by holding the brake at a stop.
+## Gearbox: automatic or manual (controls.automatic), with reverse engaged
+## only on request, at a stop.
 func _update_gearbox(delta: float) -> void:
-	if gear > 0:
-		if absf(speed) < physics.stop_speed and controls.brake > physics.pedal_pressed and controls.throttle < physics.pedal_released:
-			_reverse_timer += delta
-			if _reverse_timer > physics.reverse_delay:
-				gear = -1
-				_reverse_timer = 0.0
-			return
-		_reverse_timer = 0.0
-		if _shift_timer > 0.0:
-			_shift_timer -= delta
-			if _shift_timer <= 0.0:
-				gear = _next_gear
-			return
-		# Decisions use the road speed, as a driver would: spinning wheels raise
-		# the engine speed without the car going faster, and shifting up on them
-		# would leave the car in a gear far too long for its speed.
-		if gear < setup.gear_ratios.size() and road_rpm(gear) > setup.upshift_rpm:
+	var up := controls.shift_up
+	var down := controls.shift_down
+	controls.shift_up = false
+	controls.shift_down = false
+	if _shift_timer > 0.0:
+		_shift_timer -= delta
+		if _shift_timer <= 0.0:
+			gear = _next_gear
+		return
+	var stopped := absf(speed) < physics.stop_speed
+	# Reverse and back, at a stop only, in either mode.
+	if stopped and down and gear == 1:
+		gear = -1
+		return
+	if gear < 0:
+		if up and stopped:
+			gear = 1
+		return
+	if not controls.automatic:
+		if up and gear < setup.gear_ratios.size():
 			_start_shift(gear + 1)
-		elif gear > 1 and road_rpm(gear) < setup.downshift_rpm and road_rpm(gear - 1) < setup.upshift_rpm:
+		# A downshift that would send the engine past its rev limiter is
+		# refused, as a real gearbox control does.
+		elif down and gear > 1 and road_rpm(gear - 1) < setup.redline_rpm:
 			_start_shift(gear - 1)
-	elif absf(speed) < physics.stop_speed and controls.throttle > physics.pedal_pressed and controls.brake < physics.pedal_released:
-		gear = 1
+		return
+	# Decisions use the road speed, as a driver would: spinning wheels raise
+	# the engine speed without the car going faster, and shifting up on them
+	# would leave the car in a gear far too long for its speed.
+	if gear < setup.gear_ratios.size() and road_rpm(gear) > setup.upshift_rpm:
+		_start_shift(gear + 1)
+	elif gear > 1 and road_rpm(gear) < setup.downshift_rpm and road_rpm(gear - 1) < setup.upshift_rpm:
+		_start_shift(gear - 1)
 
 
 ## Engine speed that the car's road speed gives in forward gear [param g] when
@@ -272,9 +282,6 @@ func _update_suspension(xf: Transform3D, delta: float) -> void:
 func _update_tyres(xf: Transform3D, delta: float) -> void:
 	var throttle := controls.throttle
 	var brake := controls.brake
-	if gear < 0:
-		throttle = controls.brake
-		brake = controls.throttle
 
 	var ratio := _total_ratio()
 	var driven: Array[Wheel] = []
