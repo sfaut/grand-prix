@@ -271,6 +271,7 @@ These values make a fast, clean driver; an opponent of lesser skill gets its own
 |  | `dash_label_font_size` | 14 px | Text size of the numbers and of the "×1000 rpm" caption. |
 |  | `dash_caption_offset` | 0.42 | Height of the caption above the center, as a share of the radius. |
 |  | `dash_needle_color` / `dash_needle_width` | (1, 0.25, 0.2, 1) / 3 px | Color and width of the needle. |
+|  | `dash_needle_rate` | 30 000 rpm per second | Fastest swing of the needle: a gear change sweeps it (a 4 000 rpm drop in about 0.13 s) instead of making it jump. |
 |  | `dash_needle_inner` / `dash_needle_outer` | 0.4 / 0.93 | Where the needle starts and ends, as shares of the radius from the center: it leaves the center free for the gear. |
 |  | `dash_gear_font_size` | 56 px | Text size of the gear. |
 |  | `dash_speed_font_size` / `dash_unit_font_size` | 34 / 14 px | Text size of the speed and of its unit. |

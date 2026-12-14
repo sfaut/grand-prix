@@ -17,6 +17,9 @@ extends Control
 ## Font of the numbers and the unit, and the heavier one of the gear and speed.
 var _font: Font
 var _bold: Font
+## Engine speed the needle shows, in rpm: it moves towards the car's at
+## dash_needle_rate, as a real needle swings instead of jumping on a shift.
+var _needle_rpm := 0.0
 
 
 func _ready() -> void:
@@ -25,7 +28,10 @@ func _ready() -> void:
 	custom_minimum_size = Vector2.ONE * 2.0 * settings.dash_radius
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if car:
+		_needle_rpm = move_toward(_needle_rpm, clampf(car.rpm, 0.0, settings.dash_max_rpm),
+				settings.dash_needle_rate * delta)
 	queue_redraw()
 
 
@@ -60,7 +66,7 @@ func _draw() -> void:
 	if car == null:
 		return
 	# Needle.
-	var needle := _direction(clampf(car.rpm, 0.0, s.dash_max_rpm))
+	var needle := _direction(_needle_rpm)
 	draw_line(center + needle * radius * s.dash_needle_inner, center + needle * radius * s.dash_needle_outer,
 			s.dash_needle_color, s.dash_needle_width, true)
 	# Gear, then the speed and its unit.

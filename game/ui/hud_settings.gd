@@ -122,6 +122,10 @@ extends Resource
 ## Color and width of the needle, in px.
 @export var dash_needle_color := Color(0, 0, 0, 0)
 @export var dash_needle_width := 0.0
+## Fastest swing of the needle, in rpm per second: it moves at most this fast
+## towards the engine speed, so a gear change sweeps it instead of making it
+## jump.
+@export var dash_needle_rate := 0.0
 ## Where the needle starts and ends, as shares of the radius from the center
 ## (it leaves the center free for the gear).
 @export var dash_needle_inner := 0.0

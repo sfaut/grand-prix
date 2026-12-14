@@ -54,6 +54,7 @@ dash_label_font_size = 14
 dash_caption_offset = 0.42
 dash_needle_color = Color(1.0, 0.25, 0.2, 1.0)
 dash_needle_width = 3.0
+dash_needle_rate = 30000.0
 dash_needle_inner = 0.4
 dash_needle_outer = 0.93
 dash_gear_font_size = 56
