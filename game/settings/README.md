@@ -55,7 +55,7 @@ Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep thi
 | | `launch_rpm` | 8 000 | Engine speed held by the slipping clutch at full throttle |
 | | `engine_brake_idle` / `engine_brake` | 30 / 80 N·m | Engine braking with the throttle closed, at idle / at the rev limiter (linear in between) |
 | | `engine_inertia` | 0.15 kg·m² | |
-| Gearbox | `gear_ratios` | 2.93, 2.2, 1.75, 1.45, 1.22, 1.05 | |
+| Gearbox | `gear_ratios` | 3.4, 2.2, 1.75, 1.45, 1.22, 1.05 | First gear tops out near 100 km/h, as on a racing single-seater |
 | | `reverse_ratio` | 3.0 | |
 | | `final_drive` | 5.4 | |
 | | `efficiency` | 0.9 | |

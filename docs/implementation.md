@@ -209,7 +209,7 @@ Its values: `settings/hud.tres`, explained in [the settings guide](../game/setti
 - **Steering**: pure pursuit towards the centerline point `aim_base` (8 m) + `aim_time` (0.5 s) of travel ahead.
 - **Speed**: probes the centerline radius every `probe_step` (10 m) up to the braking distance ahead plus `horizon_extra`. Each probe allows `√(corner_grip × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × braking × d)` now (18 m/s²), capped at `max_speed` (85 m/s). Over the target speed it brakes in proportion to the excess.
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
-- It laps in 36.1 s (38.6 s for the first lap, from a standing start).
+- It laps in 36.1 s (38.8 s for the first lap, from a standing start).
 
 Its values: `settings/ai_driver.tres`, explained in [the settings guide](../game/settings/README.md#computer-driver).
 
@@ -226,9 +226,9 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.50 s (0–200 km/h: 5.44 s) |
+| 0–100 km/h | under 3.5 s | 2.60 s (0–200 km/h: 5.53 s) |
 | Top speed after 30 s | 290–350 km/h | 296 km/h, sixth gear |
-| Braking from top speed | within 150 m | 115.3 m, 3.67 s |
+| Braking from top speed | within 150 m | 116.7 m, 3.79 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
 | Circle at 90 km/h | above 1.2 g | 1.52 g |
 | No spin in the circle | sideslip below 10° | 1.38° |
