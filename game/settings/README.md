@@ -157,12 +157,12 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 | Group | Parameter | Value | Role |
 | --- | --- | --- | --- |
 | Driving | `accelerate` | `key:Up`, `key:W`, `axis:trigger_right` | Throttle. |
-|  | `brake` | `key:Down`, `key:S`, `axis:trigger_left` | Brake, and reverse when held at a stop. |
-|  | `steer_left` | `key:Left` | Steer left. |
-|  | `steer_right` | `key:Right` | Steer right (D shifts down, so the letter keys no longer steer). |
-|  | `reset_car` | `key:R`, `button:start` | Put the car back on the road. |
-| Gearbox | `shift_up` | `key:E`, `key:PageUp`, `button:right_shoulder` | Shift up; from reverse at a stop, engage first. |
-|  | `shift_down` | `key:D`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
+|  | `brake` | `key:Down`, `key:S`, `axis:trigger_left` | Brake. |
+|  | `steer_left` | `key:Left`, `key:A` | Steer left. |
+|  | `steer_right` | `key:Right`, `key:D` | Steer right. |
+|  | `reset_car` | `key:Backspace`, `button:start` | Put the car back on the road. |
+| Gearbox | `shift_up` | `key:R`, `key:U`, `key:PageUp`, `button:right_shoulder` | Shift up; from reverse at a stop, engage first. |
+|  | `shift_down` | `key:F`, `key:H`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
 |  | `toggle_gearbox` | `key:G`, `button:dpad_down` | Switch the gearbox between automatic and manual. |
 | Views | `switch_camera` | `key:C`, `button:y` | Switch between the chase and cockpit views. |
 |  | `toggle_telemetry` | `key:F3`, `key:T`, `button:back` | Show or hide the telemetry. |

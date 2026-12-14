@@ -48,10 +48,10 @@ The main scene is a figure-eight test circuit (1.9 km, one straight crossing ove
 | --- | --- | --- |
 | Throttle | Up / W | Right trigger |
 | Brake | Down / S | Left trigger |
-| Steer | Left, Right | Left stick |
-| Shift up / down (a shift while moving makes the gearbox manual; at a stop, down from first is reverse) | E or Page Up / D or Page Down | Right / left shoulder |
+| Steer | Left, Right / A, D | Left stick |
+| Shift up / down (a shift while moving makes the gearbox manual; at a stop, down from first is reverse) | R, U or Page Up / F, H or Page Down | Right / left shoulder |
 | Gearbox automatic or manual | G | D-pad down |
-| Reset the car on the road nearby | R | Start |
+| Reset the car on the road nearby | Backspace | Start |
 | Chase or cockpit camera | C | Y |
 | Telemetry overlay | F3 / T | Back |
 | Minimap fixed or rotating | M | D-pad up |
