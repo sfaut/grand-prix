@@ -209,7 +209,7 @@ Its values: `settings/hud.tres`, explained in [the settings guide](../game/setti
 - **Steering**: pure pursuit towards the centerline point `aim_base` (8 m) + `aim_time` (0.5 s) of travel ahead.
 - **Speed**: probes the centerline radius every `probe_step` (10 m) up to the braking distance ahead plus `horizon_extra`. Each probe allows `√(corner_grip × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × braking × d)` now (18 m/s²), capped at `max_speed` (85 m/s). Over the target speed it brakes in proportion to the excess.
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
-- It laps in 36.1 s (38.7 s for the first lap, from a standing start).
+- It laps in 36.1 s (38.6 s for the first lap, from a standing start).
 
 Its values: `settings/ai_driver.tres`, explained in [the settings guide](../game/settings/README.md#computer-driver).
 
@@ -226,12 +226,12 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.60 s) |
+| 0–100 km/h | under 3.5 s | 2.50 s (0–200 km/h: 5.44 s) |
 | Top speed after 30 s | 290–350 km/h | 296 km/h, sixth gear |
-| Braking from top speed | within 150 m | 115.3 m, 3.65 s |
+| Braking from top speed | within 150 m | 115.3 m, 3.67 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
-| Circle at 90 km/h | above 1.2 g | 1.51 g |
-| No spin in the circle | sideslip below 10° | 0.84° |
+| Circle at 90 km/h | above 1.2 g | 1.52 g |
+| No spin in the circle | sideslip below 10° | 1.38° |
 
 Its values: `settings/autotest.tres`, explained in [the settings guide](../game/settings/README.md#autotest).
 
@@ -245,4 +245,18 @@ One-off checks are written as SceneTree scripts outside the repository, run with
 
 - **Guard rail**: the car thrown at the bridge rail at 5°, 15°, 30° and 60°, 150 km/h, rises at most 5 cm above the road and scrapes along (before the fixes: up to 68 m).
 - **Low-speed corners**: from 40 km/h, the steering ramped to 30 % or full lock with a fixed throttle. At a third of the throttle the car holds (sideslip below 7°). At half throttle it lets go only once its speed has climbed past the grip limit of the turn. At full throttle it spins out, as a traction-limited car does.
+- **Driving feel**: the real `PlayerDriver` fed with key presses (`Input.action_press`), so the keyboard ramps and steering range apply. S1: full lock then full throttle (slow corner exit). S2: full throttle in a straight line. S3: lift and hold a steering key 2 s. S4: steering key with throttle, then lift. S5: lift and hold a steering key 3 s, with the instantaneous rotation center (the point of the car with no sideways speed, `−v_lateral / yaw rate` from the center of mass; rear axle at −1.62 m, front at +1.98 m). Before the tyre plateau, the keyboard steering range and the softer rear bar, then after:
+
+  | Scenario | Before | After |
+  | --- | --- | --- |
+  | S1 at 100 km/h, max sideslip | 9.4° | 10.8° |
+  | S1 at 100 km/h, time spinning | 2.20 s | 0.97 s |
+  | S2 from 30 / 50 km/h, time spinning | 2.07 / 0.87 s | 1.18 / 0.43 s |
+  | S3 at 100 km/h, max sideslip / lateral acceleration | 0.9° / 2.14 g | 3.0° / 2.33 g |
+  | S3 at 200 km/h, max sideslip | 4.9° | 4.0° |
+  | S5 at 100 km/h, front / rear slip angle | 10.4° / 3.3° | 10.8° / 4.2° |
+  | S5 at 100 km/h, rotation center | −0.23 m | +0.28 m |
+  | S1 at 60, S4 at 120, S5 at 40 km/h | spin | spin |
+
+  The spins left are full throttle in first or second gear with the wheels turned, or a full lock at 40 km/h: the rear is traction-limited there, as on a real single-seater. Softer engine braking (40 N·m) and a lower `slip_speed_floor` (2 m/s) changed none of them, and a slower keyboard throttle (1.5 travels per second) helped one case and hurt another. At speed the rotation center sits near the center of mass, which is the physics of a car cornering on its grip: the rear tyres slip a few degrees too.
 - **Laps**: a pure-pursuit driver (`TrackDriver` before its pedal dosing) laps without leaving the road (at most 2.7 m from the centerline), vertical speed at most 3.2 m/s on the ramps, all four wheels loaded throughout.
