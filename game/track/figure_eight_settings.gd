@@ -3,7 +3,7 @@ extends Resource
 ## Settings of the figure-eight circuit: shape, bridge, road, guard rails, pillars,
 ## ground.
 ##
-## The values live in settings/tracks/figure_eight.tres; docs/implementation.md documents each
+## The values live in settings/tracks/figure_eight.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

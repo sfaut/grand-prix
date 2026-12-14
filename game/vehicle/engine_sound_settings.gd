@@ -2,7 +2,7 @@ class_name EngineSoundSettings
 extends Resource
 ## Settings of a synthesized engine sound: one file per engine type.
 ##
-## The values live in settings/sounds/v10.tres; docs/implementation.md documents each
+## The values live in settings/sounds/v10.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

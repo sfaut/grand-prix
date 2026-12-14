@@ -2,7 +2,7 @@ class_name RaceSettings
 extends Resource
 ## Settings of a session on a circuit: where the car starts and how laps count.
 ##
-## The values live in settings/race.tres; docs/implementation.md documents each
+## The values live in settings/race.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

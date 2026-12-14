@@ -2,7 +2,7 @@ class_name ControlsSettings
 extends Resource
 ## Bindings of the game's input actions: keys, gamepad buttons and gamepad axes.
 ##
-## The values live in settings/controls.tres; docs/implementation.md documents
+## The values live in settings/controls.tres; settings/README.md documents
 ## each one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

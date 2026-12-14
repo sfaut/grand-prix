@@ -3,7 +3,7 @@ extends Resource
 ## Settings of the autotest: how the scripted driver drives each phase, and the
 ## thresholds of its checks.
 ##
-## The values live in settings/autotest.tres; docs/implementation.md documents each
+## The values live in settings/autotest.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

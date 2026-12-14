@@ -2,7 +2,7 @@ class_name PlayerDriverSettings
 extends Resource
 ## Settings of the player driver: keyboard steering and steering range.
 ##
-## The values live in settings/player_driver.tres; docs/implementation.md documents each
+## The values live in settings/player_driver.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

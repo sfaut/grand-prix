@@ -2,7 +2,7 @@ class_name TyreEffectsSettings
 extends Resource
 ## Settings of the tyre smoke and squeal.
 ##
-## The values live in settings/tyre_effects.tres; docs/implementation.md documents each
+## The values live in settings/tyre_effects.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.

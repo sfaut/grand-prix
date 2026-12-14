@@ -3,7 +3,7 @@ extends Resource
 ## Settings of the overlays: race overlay (lap times, warning lights, dashboard,
 ## minimap) and telemetry.
 ##
-## The values live in settings/hud.tres; docs/implementation.md documents each
+## The values live in settings/hud.tres; settings/README.md documents each
 ## one (the editor drops comments from a .tres when it saves it). The
 ## defaults here are neutral on purpose: the editor leaves out of a .tres
 ## every value equal to its default, and the file must hold them all.
