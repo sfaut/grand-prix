@@ -262,7 +262,11 @@ These values make a fast, clean driver; an opponent of lesser skill gets its own
 |  | `dash_rim_width` | 2 px | Width of the dial rim. |
 |  | `dash_major_tick_length` / `dash_major_tick_width` | 12 / 2.5 px | Length and width of the numbered graduations. |
 |  | `dash_minor_tick_length` / `dash_minor_tick_width` | 6 / 1.5 px | Length and width of the small graduations. |
-|  | `dash_redline_color` / `dash_redline_width` | (0.9, 0.15, 0.12, 0.9) / 6 px | Band from the car's rev limiter (`redline_rpm` of its setup) to the top of the scale. |
+|  | `dash_band_width` | 6 px | Width of the colored bands along the rim. |
+|  | `dash_underrev_color` | (0.25, 0.55, 0.95, 0.85) | Under-revving band, from 0 to the car's `downshift_rpm`. |
+|  | `dash_shift_color` | (1, 0.8, 0.1, 0.9) | Shift-soon band, from `dash_shift_warning` below the car's `upshift_rpm` to its rev limiter. |
+|  | `dash_shift_warning` | 1 000 rpm | How far below the car's `upshift_rpm` the shift-soon band starts. |
+|  | `dash_redline_color` | (0.9, 0.15, 0.12, 0.9) | Band from the car's rev limiter (`redline_rpm` of its setup) to the top of the scale. |
 |  | `dash_label_inset` | 26 px | Distance from the rim to the center of the numbers. |
 |  | `dash_label_font_size` | 14 px | Text size of the numbers and of the "×1000 rpm" caption. |
 |  | `dash_caption_offset` | 0.42 | Height of the caption above the center, as a share of the radius. |

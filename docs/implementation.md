@@ -188,8 +188,8 @@ Its values: `settings/race.tres`, explained in [the settings guide](../game/sett
 
 `ui/dashboard.gd` (`Dashboard`, a `Control` that draws itself):
 
-- a round rev counter: graduations every 500 rpm, numbered in thousands from 0 to `dash_max_rpm` (15 000) over 270°, and a red band from the car's `redline_rpm` (its rev limiter, 14 500) to the end of the scale; the needle shows `Car.rpm`, drawn from 40 % of the radius outwards to leave the center free;
-- the gear in large type at the center, R in reverse;
+- a round rev counter: graduations every 500 rpm, numbered in thousands from 0 to `dash_max_rpm` (15 000) over 270°, and colored bands from the car's setup along the rim: blue for under-revving, below its `downshift_rpm` (7 500); yellow for shift soon, from `dash_shift_warning` (1 000 rpm) below its `upshift_rpm` (13 800) to its rev limiter; red from its `redline_rpm` (14 500) to the end of the scale; the needle shows `Car.rpm`, drawn from 40 % of the radius outwards to leave the center free;
+- the gear in large type at the center, R in reverse, and the gearbox mode, AUTO or MANUAL, under it;
 - the speed in km/h, rounded, in the gap at the bottom of the scale.
 
 `ui/minimap.gd` (`Minimap`, a `Control` that draws itself):

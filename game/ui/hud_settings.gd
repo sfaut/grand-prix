@@ -100,10 +100,18 @@ extends Resource
 ## Length and width of the small graduations, in px.
 @export var dash_minor_tick_length := 0.0
 @export var dash_minor_tick_width := 0.0
-## Color and width of the band from the car's rev limiter (redline_rpm) to the
-## top of the scale, in px.
+## Width of the colored bands along the rim, in px.
+@export var dash_band_width := 0.0
+## Color of the under-revving band, from 0 to the car's downshift_rpm.
+@export var dash_underrev_color := Color(0, 0, 0, 0)
+## Color of the shift-soon band, from dash_shift_warning below the car's
+## upshift_rpm to its rev limiter.
+@export var dash_shift_color := Color(0, 0, 0, 0)
+## How far below the car's upshift_rpm the shift-soon band starts, in rpm.
+@export var dash_shift_warning := 0.0
+## Color of the band from the car's rev limiter (redline_rpm) to the top of
+## the scale.
 @export var dash_redline_color := Color(0, 0, 0, 0)
-@export var dash_redline_width := 0.0
 ## Distance from the rim to the center of the numbers, in px.
 @export var dash_label_inset := 0.0
 ## Text size of the numbers and of the "×1000 rpm" caption, in px.

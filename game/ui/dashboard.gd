@@ -3,9 +3,11 @@ extends Control
 ## Rev counter with the gear and the speed, drawn from the car's state.
 ##
 ## A round dial: the needle shows the engine speed on a scale in thousands
-## of rpm, with a red band from the car's rev limiter; the gear sits in the
-## middle (R in reverse) and the speed in km/h in the gap at the bottom of
-## the scale. The node's size is the dial's bounding square.
+## of rpm, with colored bands from the car's setup: blue below its downshift
+## point (under-revving), yellow from shortly before its upshift point (shift
+## soon) and red from its rev limiter; the gear sits in the
+## middle (R in reverse), the gearbox mode (AUTO or MANUAL) under it, and the
+## speed in km/h in the gap at the bottom of the scale. The node's size is the dial's bounding square.
 
 ## The car to show.
 @export var car: Car
@@ -35,9 +37,10 @@ func _draw() -> void:
 	draw_arc(center, radius - s.dash_rim_width * 0.5, 0.0, TAU, 96, s.dash_scale_color, s.dash_rim_width, true)
 	if car:
 		var redline := minf(car.setup.redline_rpm, s.dash_max_rpm)
-		var band := radius - s.dash_rim_width - s.dash_redline_width * 0.5
-		draw_arc(center, band, _arc_angle(redline), _arc_angle(s.dash_max_rpm), 24,
-				s.dash_redline_color, s.dash_redline_width, true)
+		var shift := minf(car.setup.upshift_rpm - s.dash_shift_warning, redline)
+		_draw_band(center, 0.0, car.setup.downshift_rpm, s.dash_underrev_color)
+		_draw_band(center, shift, redline, s.dash_shift_color)
+		_draw_band(center, redline, s.dash_max_rpm, s.dash_redline_color)
 	# Graduations, numbered in thousands of rpm.
 	var minor_step := s.dash_major_step / maxi(s.dash_minor_divisions, 1)
 	var count := roundi(s.dash_max_rpm / minor_step)
@@ -70,6 +73,16 @@ func _draw() -> void:
 			s.dash_speed_font_size, s.text_color)
 	_draw_centered(_font, Vector2(center.x, speed_y + s.dash_unit_gap), "km/h",
 			s.dash_unit_font_size, s.text_color)
+
+
+## Draws a colored band along the inside of the rim, from [param from] to
+## [param to] rpm.
+func _draw_band(center: Vector2, from: float, to: float, color: Color) -> void:
+	var s := settings
+	if to <= from:
+		return
+	var band := s.dash_radius - s.dash_rim_width - s.dash_band_width * 0.5
+	draw_arc(center, band, _arc_angle(from), _arc_angle(to), 32, color, s.dash_band_width, true)
 
 
 ## Needle angle for [param rpm] in Godot's drawing convention (radians, 0
