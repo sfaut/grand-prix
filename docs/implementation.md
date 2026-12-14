@@ -196,7 +196,7 @@ Its values: `settings/race.tres`, explained in [the settings guide](../game/sett
 
 - it has no background, over the scene; the road is a polyline of points every 8 m with a dark outline, which keeps it readable over the sky or the grass; the stretches higher than 1 m are drawn last, outline included, so the bridge reads as passing over the road beneath; a yellow tick marks the start line and a yellow arrow the car (its position at the arrow's centroid);
 - screen x is −world x and screen y is −world z, so the car's left is the screen's left when it heads up;
-- **rotating** mode (at start, `minimap_rotating`) turns the whole track so that the car's heading points up, around the center of the track, at a scale that fits the farthest road point in the circle of the map: the track is never cut, whatever the rotation. **Fixed** mode fits the whole track, north up. M or the D-pad up switches.
+- **rotating** mode (at start, `minimap_rotating`) is centered on the car with its heading up, at a fixed scale where the track's largest span (the farthest two road points, 800 m on the eight) fits the radius: wherever the car is, no part of the track leaves the map. **Fixed** mode fits the whole track, north up. M or the D-pad up switches.
 
 Its values: `settings/hud.tres`, explained in [the settings guide](../game/settings/README.md#overlays).
 

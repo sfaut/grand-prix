@@ -42,10 +42,11 @@ extends Resource
 @export var light_lock := Color(0, 0, 0, 0)
 
 @export_group("Minimap")
-## Size of the minimap, in px (in rotating mode, the track fits in a circle of
-## the smaller side).
+## Size of the minimap, in px (in rotating mode, the car is at the center and
+## the track fits in a circle of the smaller side).
 @export var minimap_size := Vector2.ZERO
-## Mode at start: rotating (the car's heading up) instead of fixed (north up).
+## Mode at start: rotating (centered on the car, heading up) instead of fixed
+## (north up).
 @export var minimap_rotating := false
 ## Margin around the whole track, in px.
 @export var minimap_fit_margin := 0.0

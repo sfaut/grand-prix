@@ -238,8 +238,8 @@ These values make a fast, clean driver; an opponent of lesser skill gets its own
 |  | `light_off` | (0.35, 0.37, 0.4, 1) | Color of a warning light that is off. |
 |  | `light_spin` | (1, 0.62, 0.1, 1) | Color of the SPIN light when on. |
 |  | `light_lock` | (1, 0.25, 0.2, 1) | Color of the LOCK light when on. |
-| Minimap | `minimap_size` | (320, 320) px | Size of the minimap (in rotating mode, the track fits in a circle of the smaller side). |
-|  | `minimap_rotating` | true | Mode at start: rotating (the car's heading up) instead of fixed (north up). |
+| Minimap | `minimap_size` | (320, 320) px | Size of the minimap (in rotating mode, the car is at the center and the track fits in a circle of the smaller side). |
+|  | `minimap_rotating` | true | Mode at start: rotating (centered on the car, heading up) instead of fixed (north up). |
 |  | `minimap_fit_margin` | 12 px | Margin around the whole track. |
 |  | `minimap_raised_height` | 1 m | Road height above which a stretch is drawn as raised (over the road beneath). |
 |  | `minimap_point_step` | 8 m | Distance between the points of the drawn road. |
