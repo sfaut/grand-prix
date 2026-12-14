@@ -219,6 +219,11 @@ func _start_shift(g: int) -> void:
 	_shift_timer = setup.shift_time
 
 
+## Distance between the front and rear axles, in m.
+func wheelbase() -> float:
+	return _front_z - _rear_z
+
+
 ## A gear change is under way (the drive is cut).
 func is_shifting() -> bool:
 	return _shift_timer > 0.0

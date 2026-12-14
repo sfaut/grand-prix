@@ -21,14 +21,23 @@ extends Resource
 ## Speed of the keyboard steering back to center, in full locks per second.
 @export var key_return_rate := 0.0
 
+@export_group("Keyboard steering range")
+## Lateral acceleration, in g, of the turn a held steering key aims for: the
+## key turns the wheels to the geometric angle of that turn at the current
+## speed (see key_slip_share).
+@export var key_grip := 0.0
+## Share of the front tyre's peak slip angle added to that geometric angle:
+## at 1 a held key brings the front tyres to their peak grip.
+@export var key_slip_share := 0.0
+
 @export_group("Gamepad")
 ## Stick or trigger travel below which the gamepad is ignored, and the keyboard
 ## used (0 to 1).
 @export var pad_deadzone := 0.0
 
-@export_group("Steering range")
-## Speed at which the steering range reaches its minimum, in m/s.
+@export_group("Gamepad steering range")
+## Speed at which the stick's steering range reaches its minimum, in m/s.
 @export var steer_range_speed := 0.0
-## Share of the steering range kept at steer_range_speed: a key or a stick
-## cannot dose small angles at speed like a wheel can.
+## Share of the steering range kept at steer_range_speed: a stick cannot
+## dose small angles at speed like a wheel can.
 @export var steer_range_min := 0.0

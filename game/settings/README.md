@@ -180,9 +180,11 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 |  | `key_throttle_release_rate` | 10 full travel per second | Speed of the keyboard throttle back to closed. |
 | Keyboard steering | `key_steer_rate` | 3 full locks per second | Speed of the keyboard steering towards the key's lock. |
 |  | `key_return_rate` | 5 full locks per second | Speed of the keyboard steering back to center. |
+| Keyboard steering range | `key_grip` | 1.5 g | Lateral acceleration of the turn a held steering key aims for; the autotest circle holds 1.5 g at 90 km/h. Lower: smaller angles at speed. |
+|  | `key_slip_share` | 1.0 | Share of the front tyres' peak slip angle (`peak_slip_angle` of the car) added to the geometric angle of that turn: at 1 a held key brings the front tyres to their peak grip. |
 | Gamepad | `pad_deadzone` | 0.08 | Stick or trigger travel below which the gamepad is ignored, and the keyboard used (0 to 1). |
-| Steering range | `steer_range_speed` | 70 m/s | Speed at which the steering range reaches its minimum. |
-|  | `steer_range_min` | 0.35 | Share of the steering range kept at steer_range_speed: a key or a stick cannot dose small angles at speed like a wheel can. |
+| Gamepad steering range | `steer_range_speed` | 70 m/s | Speed at which the stick's steering range reaches its minimum. |
+|  | `steer_range_min` | 0.35 | Share of the steering range kept at steer_range_speed: a stick cannot dose small angles at speed like a wheel can. |
 
 ## Computer driver
 
