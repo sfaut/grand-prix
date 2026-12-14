@@ -100,7 +100,7 @@ Flat out from a standstill, the car stays in first up to about 113 km/h, the whe
 ### Aerodynamics
 
 - **Downforce**: `½·ρ·v²·lift_area`, along the car's down axis, split between points over the front and rear axles by `aero_front_share`. More front share sharpens the turn-in at speed.
-- **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 305 km/h in sixth.
+- **Drag**: `½·ρ·|v|²·drag_area`, opposite to the velocity, at the center of mass. With the current values the car tops out around 303 km/h in sixth.
 
 Values shared by every car (suspension limits, gearbox automation, collision, numerics): `settings/physics.tres`, explained in [the settings guide](../game/settings/README.md#general-physics). The values of each car, with tuning tips: `settings/cars/<car>.tres`, explained in [the settings guide](../game/settings/README.md#car-setup).
 
@@ -207,7 +207,7 @@ Its values: `settings/hud.tres`, explained in [the settings guide](../game/setti
 - **Steering**: pure pursuit towards the centerline point `aim_base` (8 m) + `aim_time` (0.5 s) of travel ahead.
 - **Speed**: probes the centerline radius every `probe_step` (10 m) up to the braking distance ahead plus `horizon_extra`. Each probe allows `√(corner_grip × radius)` (13 m/s²) at the corner, so the car may go `√(v_corner² + 2 × braking × d)` now (18 m/s²), capped at `max_speed` (85 m/s). Over the target speed it brakes in proportion to the excess.
 - **Pedals**: dosed like a driver: eased off at 6 travels per second while a driven wheel spins or a wheel locks beyond a slip ratio of 0.12, pressed again at 3 per second.
-- It laps in 35.8 s (38.7 s for the first lap, from a standing start).
+- It laps in 36.0 s (38.6 s for the first lap, from a standing start).
 
 Its values: `settings/ai_driver.tres`, explained in [the settings guide](../game/settings/README.md#computer-driver).
 
@@ -224,9 +224,9 @@ godot --headless --path game --fixed-fps 240 res://scenes/test_ground.tscn -- --
 | Check | Threshold | Last result |
 | --- | --- | --- |
 | No NaN or infinite value | | ok |
-| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.47 s) |
-| Top speed after 30 s | 290–350 km/h | 308 km/h, sixth gear |
-| Braking from top speed | within 150 m | 122.6 m, 3.76 s |
+| 0–100 km/h | under 3.5 s | 2.63 s (0–200 km/h: 5.53 s) |
+| Top speed after 30 s | 290–350 km/h | 303 km/h, sixth gear |
+| Braking from top speed | within 150 m | 119.7 m, 3.73 s |
 | Still at rest | below 0.02 m/s | 0.00007 m/s |
 | Circle at 90 km/h | above 1.2 g | 1.52 g |
 | No spin in the circle | sideslip below 10° | 0.84° |
