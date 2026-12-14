@@ -163,7 +163,7 @@ An unknown binding is reported as an error at startup and skipped. The gamepad's
 |  | `steer_right` | `key:Right`, `key:D` | Steer right. |
 |  | `reset_car` | `key:Backspace`, `button:start` | Put the car back on the road. |
 | Gearbox | `shift_up` | `key:R`, `key:U`, `key:PageUp`, `button:right_shoulder` | Shift up; from reverse at a stop, engage first. |
-|  | `shift_down` | `key:F`, `key:H`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
+|  | `shift_down` | `key:F`, `key:J`, `key:PageDown`, `button:left_shoulder` | Shift down; from first at a stop, engage reverse. |
 |  | `toggle_gearbox` | `label:G`, `button:dpad_down` | Switch the gearbox between automatic and manual. |
 | Views | `switch_camera` | `label:C`, `button:y` | Switch between the chase and cockpit views. |
 |  | `toggle_telemetry` | `key:F3`, `label:T`, `button:back` | Show or hide the telemetry. |
