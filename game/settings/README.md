@@ -43,10 +43,10 @@ Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep thi
 | | `load_sensitivity` | 0.1 | Loss of μ per nominal load of extra load |
 | | `nominal_load` | 3 000 N | At `reference_width` |
 | | `reference_width` | 0.3 m | Nominal load scales with the tyre width |
-| | `peak_slip_ratio` | 0.10 | Longitudinal slip of peak force |
-| | `peak_slip_angle` | 0.10 (tan) | About 5.7° |
-| | `tyre_shape_longitudinal` | 1.4 | Drop after the peak: 81 % left spinning or locked |
-| | `tyre_shape_lateral` | 1.25 | 92 % left in a full slide |
+| | `peak_slip_ratio` | 0.12 | Longitudinal slip of peak force |
+| | `peak_slip_angle` | 0.14 (tan) | About 8°, usual for a racing slick: a wide peak leaves a margin between grip and slide |
+| | `tyre_shape_longitudinal` | 1.1 | Drop after the peak: 99 % left spinning or locked, close to the flat plateau measured on slicks. Kept above 1.01 |
+| | `tyre_shape_lateral` | 1.08 | 99 % left in a full slide |
 | | `rolling_resistance` | 0.03 | Share of the load that resists rolling |
 | | `slip_speed_floor` | 5 m/s | |
 | Steering | `max_steer_angle` | 20° | |

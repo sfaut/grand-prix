@@ -36,7 +36,10 @@ static func peak_force(load: float, width: float, setup: CarSetup) -> float:
 	return maxf(mu, setup.grip * 0.5) * load
 
 
-## Normalized force curve: rises to 1 at [param s] = 1, then drops slowly.
+## Normalized force curve: rises to 1 at [param s] = 1, then drops slowly, to
+## sin(shape·π/2) far past the peak. [param shape] is kept above 1.01: at 1 the
+## curve's stiffness tan(π/2) is infinite.
 static func curve(s: float, shape: float) -> float:
+	shape = maxf(shape, 1.01)
 	var b := tan(PI / (2.0 * shape))
 	return sin(shape * atan(b * s))
