@@ -69,14 +69,15 @@ One ray per wheel, cast along the car's down axis from an anchor `anchor_height`
 
 ### Wheel spin and drivetrain
 
-- **Engine**: `torque_curve` (points of rpm and N·m, linearly interpolated by `CarSetup.torque_at`, flat beyond the ends) times the throttle. Above `redline_rpm` the torque is cut; with the throttle released above idle + 500 rpm, `engine_brake` N·m holds the car back.
+- **Engine**: `torque_curve` (points of rpm and N·m, linearly interpolated by `CarSetup.torque_at`, flat beyond the ends) times the throttle. Above `redline_rpm` the torque is cut. With the throttle closed, the engine's friction and pumping losses brake it: from `engine_brake_idle` (30 N·m) at idle to `engine_brake` (80 N·m) at the rev limiter, linear in between.
 - **Torque curve**: a racing engine is weak low in its rev range: 110 N·m at 3 000 rpm (30 % of the peak), 220 at 6 000, 370 at 11 500. The previous curve (250 N·m at 4 000 rpm) broke the rear loose at part throttle in first-gear corners.
 - **rpm** follows the driven wheels, `|average driven spin × total ratio| × 60 / 2π`, while the clutch is locked.
-- **Clutch**: it slips when the wheels would drag the engine below `idle_rpm` (starting, or a stop). It then holds the engine at `idle_rpm + throttle × (launch_rpm − idle_rpm)` (up to 8 000 rpm at full throttle), passes the engine torque at that speed, and decouples the engine inertia from the wheels. It locks again once the wheels reach that speed.
+- **Clutch**: it slips when the wheels would drag the engine below `idle_rpm` (starting, or a stop). It then holds the engine at `idle_rpm + throttle × (launch_rpm − idle_rpm)` (up to 8 000 rpm at full throttle), passes the engine torque at that speed, and decouples the engine inertia from the wheels. It locks again once the wheels reach that speed. Slipping with the throttle closed, it is open, as an anti-stall opens it: the engine neither drives nor brakes the wheels.
 - **Torque to the wheels**: `engine_torque × gear_ratio × final_drive × efficiency`, split evenly between driven wheels (open differential without slip transfer).
 - **Inertia**: with the clutch locked, each driven wheel adds its share of the engine inertia seen through the gearbox, `engine_inertia × ratio² / driven_count`. Low gears therefore accelerate the wheels more slowly.
 - **Spin integration** is implicit: the tyre force reacts so strongly to spin that an explicit step oscillates. The tyre force's slope with respect to spin is measured numerically (a nudge of `spin_epsilon` = 0.05 rad/s) and added to the inertia for the step: `ω += dt·(T − Fx·r) / (I + dt·stiffness)`.
-- **Brakes and rolling resistance** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`. Rolling resistance is what keeps a car at rest still on a slope and slows a coasting car.
+- **Brakes, rolling resistance and drivetrain drag** act as a torque that slows the spin towards 0 without reversing it (`_apply_brake`): `brake × brake_torque + rolling_resistance × load × radius`, plus `drivetrain_drag` (15 N·m, gearbox and differential losses) on the driven wheels. They keep a car at rest still on a slope and slow a coasting car.
+- **Coasting**: with the throttle released from 100 km/h, the engine brakes the car down to about 23 km/h, where the clutch opens at idle in first; it then rolls free, slowed only by rolling resistance and drivetrain drag (about 0.35 m/s²). It stops after 29 s, 37 s from 200 km/h; before the drivetrain drag and the engine friction at low rpm, it took 61 s from 100 km/h.
 
 ### Gearbox
 

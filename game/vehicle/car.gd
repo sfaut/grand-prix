@@ -299,8 +299,11 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 	elif throttle > 0.0:
 		engine_torque = throttle * setup.torque_at(rpm)
 	else:
-		engine_torque = -setup.engine_brake if rpm > setup.idle_rpm + 500.0 else 0.0
-	if is_shifting():
+		var above_idle := (rpm - setup.idle_rpm) / (setup.redline_rpm - setup.idle_rpm)
+		engine_torque = -lerpf(setup.engine_brake_idle, setup.engine_brake, clampf(above_idle, 0.0, 1.0))
+	# A slipping clutch with the throttle closed is open (the anti-stall keeps
+	# the engine at idle): the engine neither drives nor brakes the wheels.
+	if is_shifting() or (_clutch_slipping and throttle <= 0.0):
 		engine_torque = 0.0
 	var drive_torque := engine_torque * ratio * setup.efficiency / maxi(driven.size(), 1)
 	# A slipping clutch decouples the engine's inertia from the wheels.
@@ -314,6 +317,8 @@ func _update_tyres(xf: Transform3D, delta: float) -> void:
 		var torque := drive_torque if w.driven else 0.0
 		var wheel_inertia := w.inertia + (engine_share if w.driven else 0.0)
 		var brake_torque := brake * w.brake_torque + setup.rolling_resistance * w.load * w.radius
+		if w.driven:
+			brake_torque += setup.drivetrain_drag
 		if not w.contact:
 			w.spin = _apply_brake(w.spin + delta * torque / wheel_inertia, brake_torque * delta / wheel_inertia)
 			w.slip_ratio = 0.0

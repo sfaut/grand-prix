@@ -78,7 +78,10 @@ extends Resource
 @export var launch_rpm := 0.0
 ## Rev limiter, in rpm.
 @export var redline_rpm := 0.0
-## Engine braking torque with the throttle closed, in N·m.
+## Engine braking torque with the throttle closed, at idle and at the rev
+## limiter, in N·m: the engine's friction and pumping losses, which grow with
+## its speed (linear in between).
+@export var engine_brake_idle := 0.0
 @export var engine_brake := 0.0
 ## Rotating inertia of the engine, in kg·m².
 @export var engine_inertia := 0.0
@@ -90,6 +93,9 @@ extends Resource
 @export var final_drive := 0.0
 ## Drivetrain efficiency (0 to 1).
 @export var efficiency := 0.0
+## Drag of the gearbox and differential at each driven wheel, in N·m: it keeps
+## slowing a coasting car once the engine has stopped braking.
+@export var drivetrain_drag := 0.0
 ## Automatic gearbox: shift up when the road speed would put the engine above
 ## this speed in the current gear, in rpm (see Car._update_gearbox).
 @export var upshift_rpm := 0.0
