@@ -37,7 +37,7 @@ Values of `settings/cars/prototype-01.tres` (`CarSetup`, prototype 01); keep thi
 | | `inertia` | (1000, 1100, 180) kg·m² | Pitch, yaw, roll |
 | Springs | `spring_rate_front` / `rear` | 150 000 / 170 000 N/m | Stiffer: less travel, quicker response |
 | | `damping_ratio` | 0.45 | Fraction of critical damping |
-| | `anti_roll_front` / `rear` | 40 000 / 30 000 N/m | Balance between understeer and oversteer |
+| | `anti_roll_front` / `rear` | 40 000 / 15 000 N/m | Balance between understeer and oversteer; a softer rear bar keeps the inner rear tyre loaded, so the rear holds on a lift or a turn-in |
 | | `droop` | 0.05 m | Hanging travel without contact |
 | Tyres | `grip` | 1.7 | Friction coefficient at nominal load |
 | | `load_sensitivity` | 0.1 | Loss of μ per nominal load of extra load |
